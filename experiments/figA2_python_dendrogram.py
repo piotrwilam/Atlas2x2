@@ -52,6 +52,7 @@ def main(cfg: DictConfig) -> None:
     out_dir = Path(HydraConfig.get().runtime.output_dir)
     out_png = out_dir / f"{cfg.figure.name}.png"
     fig.savefig(out_png)
+    fig.savefig(out_png.with_suffix(".pdf"))
     print(f"Saved figure: {out_png}")
 
     with open(out_dir / "resolved_config.yaml", "w") as f:

@@ -75,6 +75,7 @@ def main(cfg: DictConfig) -> None:
     out_dir = Path(HydraConfig.get().runtime.output_dir)
     out_png = out_dir / f"{cfg.figure.name}.png"
     fig.savefig(out_png, bbox_inches="tight")
+    fig.savefig(out_png.with_suffix(".pdf"), bbox_inches="tight")
     print(f"Saved figure: {out_png}")
     print(f"L{cfg.focus_layer}: recomputed r = {r_focus:.4f}  "
           f"(CSV file says r = {per_layer[cfg.focus_layer]['pearson_r']:.4f})")

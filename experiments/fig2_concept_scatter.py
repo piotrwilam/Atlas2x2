@@ -62,6 +62,7 @@ def main(cfg: DictConfig) -> None:
 
         out_png = out_dir / f"{panel.name}.png"
         fig.savefig(out_png, bbox_inches="tight")
+        fig.savefig(out_png.with_suffix(".pdf"), bbox_inches="tight")
         plt.close(fig)
         print(f"Saved {panel.name}: rho={rho:.4f} p={p:.2e} (n={len(shared)})")
 
