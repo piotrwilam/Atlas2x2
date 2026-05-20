@@ -368,28 +368,38 @@ def test_python_qwen_tier_means_match_paper() -> None:
         )
 
 
-# §6.1 atomicity super-cluster: exact concept membership of P×QW `two_phase`.
-# NOTE: The v5 paper draft (§6.1) says the 7th concept is `Starred`, but the
-# frozen data places `ast__Starred` in the `late_emergence` flow type — the
-# actual 7th `two_phase` concept in P×QW is the pipeline artifact
-# `_isolated_` (after `builtin__` prefix strip). This test locks the data;
-# the paper text should reflect it (the line about "Starred" needs editing).
-P_QW_ATOMICITY_TWO_PHASE = {
-    "Assert", "Break", "Continue", "Import", "ImportFrom", "Pass", "_isolated_",
+# §6.1 atomicity super-cluster: the 6 substantive concepts that replicate
+# from CSP-Atlas. The paper's claim is that all 6 are classified `two_phase`
+# in Python × Qwen — a subset claim, not an exact-set claim. The frozen
+# flow-type file does have one additional `two_phase` row in P×QW
+# (`_isolated_`, a marginalisation-pipeline residual stripped of its
+# `builtin__` prefix); the paper text deliberately does not surface that
+# because it is not a substantive Python concept.
+ATOMICITY_SUPER_CLUSTER = {
+    "Assert", "Break", "Continue", "Import", "ImportFrom", "Pass",
 }
 
 
-def test_p_qw_atomicity_two_phase_membership() -> None:
-    """Lock the exact P×QW two_phase set (paper §6.1)."""
+def test_p_qw_atomicity_super_cluster_is_two_phase() -> None:
+    """Lock §6.1's substantive claim: all 6 atomicity-super-cluster
+    concepts {Assert, Break, Continue, Import, ImportFrom, Pass} are
+    classified `two_phase` in Python × Qwen.
+
+    This is a subset claim — the paper does not count an additional
+    pipeline-internal `two_phase` row (`_isolated_`) that exists in the
+    flow-type file but is not a substantive Python concept.
+    """
     if not (DATA_ROOT / "7_E6_flow_type_assignments.xlsx").exists():
         pytest.skip(f"flow-type file not present at {DATA_ROOT}")
     ft = load_flow_type_assignments(model="QW", lang="P")
-    actual = {c for c, t in ft.items() if t == "two_phase"}
-    assert actual == P_QW_ATOMICITY_TWO_PHASE, (
-        f"P×QW two_phase set drifted from frozen data: "
-        f"only in data: {actual - P_QW_ATOMICITY_TWO_PHASE}, "
-        f"only in expected: {P_QW_ATOMICITY_TWO_PHASE - actual}"
-    )
+    for concept in sorted(ATOMICITY_SUPER_CLUSTER):
+        assert concept in ft, (
+            f"§6.1 atomicity concept {concept!r} missing from P×QW flow types"
+        )
+        assert ft[concept] == "two_phase", (
+            f"§6.1 atomicity concept {concept!r} drifted from two_phase to "
+            f"{ft[concept]!r} in P×QW"
+        )
 
 
 # §6.1 flow-type agreement between Qwen and DeepSeek per language.

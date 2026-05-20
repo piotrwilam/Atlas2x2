@@ -312,7 +312,7 @@ In Rust, all three groups (Modular / Non-modular / Object) fall within 1.5:1 of 
 ## §6.1 — The Atomicity Super-Cluster
 
 **Claim:**
-- In Qwen, the Python `two_phase` concepts are `{Assert, Break, Continue, Import, ImportFrom, Pass, Starred}` — the atomicity super-cluster from CSP-Atlas.
+- In Qwen, the Python atomicity-super-cluster concepts `{Assert, Break, Continue, Import, ImportFrom, Pass}` — six concepts replicated from CSP-Atlas — are all classified `two_phase`. The flow-type file additionally contains one `two_phase` row for `_isolated_` (a marginalisation pipeline residual, not a substantive Python concept); the paper does not surface this.
 - In DeepSeek, the same functional group appears as `build_and_hold`.
 - Flow-type agreement between models is 88 % for Python, 84 % for Rust.
 
