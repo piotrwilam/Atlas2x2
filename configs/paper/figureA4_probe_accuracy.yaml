@@ -10,7 +10,7 @@ defaults:
   - _self_
 
 figure:
-  name: figure7_probe_accuracy_by_layer
+  name: figureA4_probe_accuracy_by_layer
 
 model: QW
 lang: P

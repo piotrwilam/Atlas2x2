@@ -46,6 +46,7 @@ def plot_group_coherence(
     title: str = "",
     figsize: tuple[float, float] = (9, 5),
     alpha: float = 0.05,
+    ax: "plt.Axes | None" = None,
 ) -> Figure:
     """Bar chart of observed Jaccard cohesion per group with null overlay.
 
@@ -54,9 +55,10 @@ def plot_group_coherence(
     results  list of per-group records (observed mean Jaccard, null mean,
              null 95th percentile, one-sided p-value).
     title    axes title; "" to omit.
-    figsize  (width, height) inches.
-    alpha    significance threshold for the bar colour. Bars below alpha
-             are red; bars at or above are gray.
+    figsize  (width, height) inches. Used only when `ax` is None.
+    alpha    significance threshold for the bar colour.
+    ax       pre-existing axes to plot into. If None, a new Figure +
+             Axes is created.
 
     Returns
     -------
@@ -73,7 +75,12 @@ def plot_group_coherence(
     p_values = [r["p_value"] for r in results]
     names = [r["name"] for r in results]
 
-    fig, ax = plt.subplots(figsize=figsize)
+    if ax is None:
+        fig, ax = plt.subplots(figsize=figsize)
+        owns_fig = True
+    else:
+        fig = ax.figure
+        owns_fig = False
 
     # Null band: rectangle from null_mean to null_p95 for each group.
     for i in range(n):
@@ -120,5 +127,6 @@ def plot_group_coherence(
     ax.legend(handles=legend_elements, loc="upper right", fontsize=8,
               frameon=True, framealpha=0.95)
 
-    fig.tight_layout()
+    if owns_fig:
+        fig.tight_layout()
     return fig

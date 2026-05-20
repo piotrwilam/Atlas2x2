@@ -7,7 +7,7 @@ defaults:
   - _self_
 
 figure:
-  name: figure12_circuit_size_rust_deepseek
+  name: figureA1_circuit_size_rust_deepseek
 
 model: DS
 lang: R

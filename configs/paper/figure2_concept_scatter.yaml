@@ -8,7 +8,7 @@ defaults:
   - _self_
 
 figure:
-  name: figure1_concept_scatter
+  name: figure2_concept_scatter
 
 panels:
   - lang: P

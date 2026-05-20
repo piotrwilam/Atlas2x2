@@ -41,19 +41,20 @@ Domain-independent instruments: loaders, statistics, plotting primitives. 19 pub
 
 One script + one Hydra config per paper figure. Each is a 3-step pipeline: load → analyze → plot.
 
-| Figure | Script | Config | Paper section |
+Naming follows the v5 paper's figure numbering. Body figures are `fig{N}_*.py`; appendix figures are `figA{N}_*.py`. F1 is the methodology pipeline diagram — a hand-drawn schematic, not a script.
+
+| Figure | Script | Config | Paper § |
 |---|---|---|---|
-| F1  Concept fraction QW vs DS scatter | [`experiments/fig1_concept_scatter.py`](experiments/fig1_concept_scatter.py)              | [`configs/paper/figure1_concept_scatter.yaml`](configs/paper/figure1_concept_scatter.yaml)               | §4.2  |
-| F2  Concept fraction profile by layer | [`experiments/fig2_concept_fraction_profile.py`](experiments/fig2_concept_fraction_profile.py)     | [`configs/paper/figure2_concept_fraction.yaml`](configs/paper/figure2_concept_fraction.yaml)             | §4.3  |
-| F3  Cross-language sharing            | [`experiments/fig3_cross_language_sharing.py`](experiments/fig3_cross_language_sharing.py)       | [`configs/paper/figure3_cross_language_sharing.yaml`](configs/paper/figure3_cross_language_sharing.yaml) | §5.3  |
+| F2  Concept-fraction QW vs DS scatter (Py + R) | [`experiments/fig2_concept_scatter.py`](experiments/fig2_concept_scatter.py)              | [`configs/paper/figure2_concept_scatter.yaml`](configs/paper/figure2_concept_scatter.yaml)               | §4.2  |
+| F3  Concept-fraction profile by layer | [`experiments/fig3_concept_fraction_profile.py`](experiments/fig3_concept_fraction_profile.py)     | [`configs/paper/figure3_concept_fraction.yaml`](configs/paper/figure3_concept_fraction.yaml)             | §4.3  |
 | F4  Atomicity temporal dynamics       | [`experiments/fig4_temporal_dynamics.py`](experiments/fig4_temporal_dynamics.py)            | [`configs/paper/figure4_temporal_dynamics.yaml`](configs/paper/figure4_temporal_dynamics.yaml)           | §4.4  |
-| F5a Rust dendrogram × Qwen            | [`experiments/fig5_rust_dendrogram.py`](experiments/fig5_rust_dendrogram.py)              | [`configs/paper/figure5_dendrogram.yaml`](configs/paper/figure5_dendrogram.yaml)                         | §6.2  |
-| F5b Rust dendrogram × DeepSeek        | (same script)                                       | [`configs/paper/figure5b_dendrogram.yaml`](configs/paper/figure5b_dendrogram.yaml)                       | §6.2  |
-| F6  Four-cluster validation           | [`experiments/fig6_four_cluster_test.py`](experiments/fig6_four_cluster_test.py)            | [`configs/paper/figure6_four_cluster.yaml`](configs/paper/figure6_four_cluster.yaml)                     | §6.2  |
-| F7  Probe accuracy by layer           | [`experiments/fig7_probe_accuracy.py`](experiments/fig7_probe_accuracy.py)               | [`configs/paper/figure7_probe_accuracy.yaml`](configs/paper/figure7_probe_accuracy.yaml)                 | §7.2  |
-| F8  Jaccard–cosine cross-validation   | [`experiments/fig8_jaccard_cosine.py`](experiments/fig8_jaccard_cosine.py)               | [`configs/paper/figure8_jaccard_cosine.yaml`](configs/paper/figure8_jaccard_cosine.yaml)                 | §7.3  |
-| F9–F12 Circuit size × 4 cells         | [`experiments/fig_circuit_size_by_flow_type.py`](experiments/fig_circuit_size_by_flow_type.py)     | `configs/paper/figure{9_p_qw,10_r_qw,11_p_ds,12_r_ds}.yaml` | §6.1 |
-| F13 Python dendrogram (appendix E)    | [`experiments/fig13_python_dendrogram.py`](experiments/fig13_python_dendrogram.py)           | [`configs/paper/figure13_dendrogram.yaml`](configs/paper/figure13_dendrogram.yaml)                       | App. E |
+| F5  Cross-language sharing            | [`experiments/fig5_cross_language_sharing.py`](experiments/fig5_cross_language_sharing.py)       | [`configs/paper/figure5_cross_language_sharing.yaml`](configs/paper/figure5_cross_language_sharing.yaml) | §5.3  |
+| F6  Rust dendrogram + four-cluster test (two-panel) | [`experiments/fig6_cluster_test.py`](experiments/fig6_cluster_test.py)            | [`configs/paper/figure6_cluster_test.yaml`](configs/paper/figure6_cluster_test.yaml)                     | §6.2  |
+| F7  Double dissociation               | [`experiments/fig7_dissociation.py`](experiments/fig7_dissociation.py)            | [`configs/paper/figure7_dissociation.yaml`](configs/paper/figure7_dissociation.yaml)                     | §7.1  |
+| A.1 Circuit size × 4 (lang, model) cells | [`experiments/figA1_circuit_size_by_flow_type.py`](experiments/figA1_circuit_size_by_flow_type.py)     | `configs/paper/figureA1_{p_qw,r_qw,p_ds,r_ds}.yaml` | §6.1 |
+| A.2 Python dendrogram × Qwen × L14    | [`experiments/figA2_python_dendrogram.py`](experiments/figA2_python_dendrogram.py)           | [`configs/paper/figureA2_dendrogram.yaml`](configs/paper/figureA2_dendrogram.yaml)                       | App. |
+| A.3 Python dendrogram × DeepSeek × L14 | (same script)                                       | [`configs/paper/figureA3_dendrogram.yaml`](configs/paper/figureA3_dendrogram.yaml)                       | App. |
+| A.4 Probe accuracy + Jaccard–cosine scatter (two-panel typeset in LaTeX) | [`experiments/figA4_probe_accuracy.py`](experiments/figA4_probe_accuracy.py) + [`figA4_jaccard_cosine.py`](experiments/figA4_jaccard_cosine.py) | [`configs/paper/figureA4_probe_accuracy.yaml`](configs/paper/figureA4_probe_accuracy.yaml) + [`figureA4_jaccard_cosine.yaml`](configs/paper/figureA4_jaccard_cosine.yaml) | §7.2–§7.3 |
 
 Every figure writes a timestamped run directory under `results/` containing the PNG, the resolved Hydra config, a `run_info.json` provenance file, and the Hydra log.
 
@@ -69,7 +70,7 @@ uv pip install -e ".[dev]"
 export ATLAS_DATA_ROOT=~/Data/New-Atlas
 
 # Reproduce one figure.
-python experiments/fig5_rust_dendrogram.py --config-name paper/figure5_dendrogram
+python experiments/fig6_cluster_test.py --config-name paper/figure6_cluster_test
 
 # Reproduce all golden-number claims in the paper (~1 s).
 pytest tests/test_paper_numbers.py

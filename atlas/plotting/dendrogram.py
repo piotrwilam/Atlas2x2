@@ -1,14 +1,15 @@
 """Dendrogram rendering.
 
 Plots a scipy hierarchical-clustering linkage as a coloured dendrogram.
-Used for paper Figure 5 (Rust concept clustering, Qwen vs DeepSeek) and
-Figure 13 (Python dendrogram, Qwen).
+Used for paper Figure 6 (Rust concept clustering, Qwen × L14) and the
+appendix dendrograms A.2 (Python × Qwen) and A.3 (Python × DeepSeek).
 """
 
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from scipy.cluster.hierarchy import dendrogram as _dendrogram
 
@@ -20,6 +21,7 @@ def plot_dendrogram(
     title: str = "",
     color_threshold: float | None = None,
     figsize: tuple[float, float] = (12, 4),
+    ax: Axes | None = None,
 ) -> Figure:
     """Render a hierarchical-clustering dendrogram.
 
@@ -31,13 +33,13 @@ def plot_dendrogram(
     color_threshold  distance below which branches share a colour. None lets
                      scipy pick the default; the default (0.7 * max distance)
                      gives the four-colour cut for the paper's Rust/Qwen plot.
-    figsize          (width, height) inches.
+    figsize          (width, height) inches. Used only when `ax` is None.
+    ax               pre-existing axes to plot into. If None, a new Figure +
+                     Axes is created.
 
     Returns
     -------
-    A matplotlib Figure. Caller is responsible for saving / closing.
-
-    Pure aside from creating a Figure object.
+    The matplotlib Figure (either freshly created or the one owning `ax`).
     """
     assert linkage.ndim == 2 and linkage.shape[1] == 4, (
         f"linkage must be (n-1, 4), got shape {linkage.shape}"
@@ -47,7 +49,13 @@ def plot_dendrogram(
         f"(expected {linkage.shape[0] + 1})"
     )
 
-    fig, ax = plt.subplots(figsize=figsize)
+    if ax is None:
+        fig, ax = plt.subplots(figsize=figsize)
+        owns_fig = True
+    else:
+        fig = ax.figure
+        owns_fig = False
+
     _dendrogram(
         linkage,
         labels=labels,
@@ -60,5 +68,6 @@ def plot_dendrogram(
         ax.set_title(title)
     ax.set_xlabel("")
     ax.grid(False)
-    fig.tight_layout()
+    if owns_fig:
+        fig.tight_layout()
     return fig

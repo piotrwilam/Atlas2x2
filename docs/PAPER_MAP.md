@@ -28,11 +28,11 @@ implicitly because every downstream number was computed under them.
 | Extraction ε (epsilon threshold) | **0.5** | `configs/default.yaml::extraction.eps` | At ε = 0.001 circuits are trivially full; at ε = 0.1 concept fractions are near-zero. Meaningful signal at 0.5. |
 | Extraction cons (consistency threshold) | **0.8** | `configs/default.yaml::extraction.cons` | For both Qwen + DS, every neuron passing ε also fires on 100% of prompts → consistency is a no-op at this ε. |
 | Permutation RNG seed | **42** | function-level in `permutation_within_group_p_value` and `train_concept_probe` | Locked at the function, not the script, so all callers get identical results. |
-| Permutation count `n_perm` | **10 000** | `configs/paper/figure6_four_cluster.yaml` | F6 G1 p < 0.0001 reported as "p < 0.0001" in paper because the smallest resolvable p-value is 1/n_perm = 1e-4. |
+| Permutation count `n_perm` | **10 000** | `configs/paper/figure6_cluster_test.yaml` | F6 G1 p < 0.0001 reported as "p < 0.0001" in paper because the smallest resolvable p-value is 1/n_perm = 1e-4. |
 | Probe CV folds | **5** | `circuits/probes.py::train_concept_probe` | Stratified `cross_val_score`; capped at the smaller class count. |
 | Probe regularisation | **C = 1.0** | `circuits/probes.py` | LogisticRegression default. Lbfgs solver, max_iter=1000. |
-| Reference layer for dendrograms | **L14** | `configs/paper/figure{5,5b,13}_dendrogram.yaml::layer` | Mid-network for both Qwen (28 layers) and DeepSeek (32 layers); chosen for stable concept-only sets. |
-| Reference layer for F8 scatter | **L20** | `configs/paper/figure8_jaccard_cosine.yaml::focus_layer` | The layer at which Jaccard-cosine Pearson r peaks (0.645). |
+| Reference layer for dendrograms | **L14** | `configs/paper/figure6_cluster_test.yaml::layer`, `figureA2_dendrogram.yaml`, `figureA3_dendrogram.yaml` | Mid-network for both Qwen (28 layers) and DeepSeek (32 layers); same layer in all dendrograms so structural comparisons are apples-to-apples. |
+| Reference layer for A.4 right-panel scatter | **L20** | `configs/paper/figureA4_jaccard_cosine.yaml::focus_layer` | The layer at which Jaccard-cosine Pearson r peaks (0.645). |
 
 **Model checkpoints:**
 
@@ -150,7 +150,7 @@ The **concept fraction** = `|concept_only| / |A|`.
 
 **Method:** Per-concept mean concept fraction across all layers (the `mean_cf` column of `9_results_*.xlsx`), averaged within group.
 
-**Locked by:** `tests/test_paper_numbers.py::test_f2_concept_group_counts[*]` locks group membership; mean values are computed at experiment time by `experiments/fig2_concept_fraction_profile.py`.
+**Locked by:** `tests/test_paper_numbers.py::test_f2_concept_group_counts[*]` locks group membership; mean values are computed at experiment time by `experiments/fig3_concept_fraction_profile.py`.
 
 ---
 
@@ -162,9 +162,9 @@ The **concept fraction** = `|concept_only| / |A|`.
 
 | Reported in paper | Actual value | Source |
 |---|---|---|
-| ρ(P) = 0.64 | **0.6384** | F1a, Python (n = 58) |
-| ρ(R) = **0.72** | **0.6730** (paper abstract is wrong — see "Known divergences" below) | F1b, Rust (n = 57) |
-| ρ(circuit_size, P) = 0.72 | 0.7216 | F1, secondary correlation (not in v3) |
+| ρ(P) = 0.64 | **0.6384** | F2a, Python (n = 58) |
+| ρ(R) = **0.72** | **0.6730** (paper abstract is wrong — see "Known divergences" below) | F2b, Rust (n = 57) |
+| ρ(circuit_size, P) = 0.72 | 0.7216 | F2-secondary correlation (not in v3) |
 
 **Method:** Per-concept mean concept-fraction at ε=0.5, cons=0.8 (Qwen vs DeepSeek). Spearman rank correlation via `scipy.stats.spearmanr`. Two-sided analytic p-values.
 
@@ -172,7 +172,7 @@ The **concept fraction** = `|concept_only| / |A|`.
 
 **Locked by:** `tests/test_paper_numbers.py::test_f1_concept_fraction_spearman[P|R]` (±0.005)
 
-**Regenerate:** `python experiments/fig1_concept_scatter.py --config-name paper/figure1_concept_scatter`
+**Regenerate:** `python experiments/fig2_concept_scatter.py --config-name paper/figure1_concept_scatter`
 
 **Known divergence:** The paper abstract says "Rust concept fraction ρ = 0.72". That value is the *Python circuit-size* correlation, not the Rust concept-fraction correlation. Use **0.673 (Rust)** and **0.638 (Python)** in v3.
 
@@ -189,11 +189,11 @@ The **concept fraction** = `|concept_only| / |A|`.
 
 **Method:** Per-(group, model) mean concept-fraction by layer; the peak layer is the argmax of the line.
 
-**Code:** [`experiments/fig2_concept_fraction_profile.py`](../experiments/fig2_concept_fraction_profile.py) — writes `peak_per_line` to `run_info.json`.
+**Code:** [`experiments/fig3_concept_fraction_profile.py`](../experiments/fig3_concept_fraction_profile.py) — writes `peak_per_line` to `run_info.json`.
 
 **Loader:** `atlas.io.load_concept_sizes_by_layer(partition="concept_only"|"universal")` for the per-layer sizes; `atlas.analysis.concept_fraction` for the ratio.
 
-**Plot:** F2.
+**Plot:** F3.
 
 ---
 
@@ -215,7 +215,7 @@ Same atomicity concepts in both models receive early-onset circuits — differen
 
 **Locked by:** `tests/test_paper_numbers.py::test_f9_f12_flow_type_classifier_roundtrip[*]` verifies the in-code classifier reproduces ≥95% of the published assignments.
 
-**Plot:** F4 (atomicity super-cluster only), F9–F12 (all concepts).
+**Plot:** F4 (atomicity super-cluster only), A.1 (all concepts).
 
 **Known caveat (not yet a paper change):** F4's Qwen panel shows the universal-mask plateau at L26–27 = 3584 (the full MLP hidden dim — every neuron fires). The agent's earlier validation PNG dropped these to zero as "saturated and meaningless". Current code plots them as-is. If §4.4 prose ends up describing the L26–27 collapse, add a `saturation_mask` flag to `plot_temporal_dynamics`.
 
@@ -246,7 +246,7 @@ In Rust, all three groups (Modular / Non-modular / Object) fall within 1.5:1 of 
 
 **Code:** [`atlas.io.load_concept_aggregates`](../atlas/io/xlsx.py) → group by the `group` column → mean of `mean_cf`.
 
-**Plot:** F2 (per-layer profile by group × model).
+**Plot:** F3 (per-layer profile by group × model).
 
 ---
 
@@ -301,9 +301,9 @@ In Rust, all three groups (Modular / Non-modular / Object) fall within 1.5:1 of 
 
 **Locked by:** `tests/test_paper_numbers.py::test_f3_cross_language_sharing_ratio` locks ratio = 1.949× ± 0.005 and the 10% threshold per cell.
 
-**Regenerate:** `python experiments/fig3_cross_language_sharing.py --config-name paper/figure3_cross_language_sharing`
+**Regenerate:** `python experiments/fig5_cross_language_sharing.py --config-name paper/figure5_cross_language_sharing`
 
-**Plot:** F3.
+**Plot:** F5.
 
 **Known divergence:** Paper §5.3 says "2.3×". Recomputation gives 1.949× under simple mean-of-means. Use **1.94×** in v3 (or recompute with a defended alternative aggregation and update the locked test).
 
@@ -344,7 +344,7 @@ First-match-wins ordering. Thresholds are calibrated to reproduce the counts abo
 - `tests/test_paper_numbers.py::test_f9_f12_flow_type_counts[*]` — locks the count distribution per cell
 - `tests/test_paper_numbers.py::test_f9_f12_flow_type_classifier_roundtrip[*]` — re-classifies size curves and verifies ≥ 95 % agreement with the loaded XLSX
 
-**Plot:** F9–F12.
+**Plot:** A.1.
 
 ---
 
@@ -385,9 +385,9 @@ So "four equal clusters" → **"1 strong + 2 marginal + 1 random"**.
 - `tests/test_paper_numbers.py::test_f6_g1_permutation_p_value` (p < 0.001)
 - `tests/test_paper_numbers.py::test_f6_four_cluster_observed_and_p_value[G1|G2|G3|G4]` (all four locked)
 
-**Regenerate:** `python experiments/fig6_four_cluster_test.py --config-name paper/figure6_four_cluster`
+**Regenerate:** `python experiments/fig6_cluster_test.py --config-name paper/figure6_four_cluster`
 
-**Plots:** F5a (R × QW dendrogram), F5b (R × DS, two-cluster), F6 (group cohesion bar chart), F13 (P × QW dendrogram, appendix E).
+**Plots:** F6 panel A (R × QW dendrogram), F6 panel B (group cohesion bar chart), A.2 (P × QW dendrogram), A.3 (P × DS dendrogram).
 
 **Known divergence:** The original "four equal clusters" framing is too strong. §6.2 must be rewritten in v3 to reflect the refined finding — only G1 is robust, G2/G3 marginal at α = 0.05, G4 random.
 
@@ -421,14 +421,18 @@ So "four equal clusters" → **"1 strong + 2 marginal + 1 random"**.
 **Code:**
 - [`circuits.ablation.AblationHook`](../circuits/ablation.py) — the forward-hook context manager (zeroes neurons at one MLP layer)
 - [`atlas.analysis.compute_dissociation_score`](../atlas/analysis/dissociation.py) — the four-Δ comparison, returns `{co_dissociation, null_dissociation, margin, passes}`
+- [`atlas.io.load_dissociation_results`](../atlas/io/probe.py) — reads the per-(concept, layer, condition) `*_6b_double_dissociation.csv`
 
-**Tests:**
+**Locked by:**
+- `tests/test_paper_numbers.py::test_f7_1_dissociation_results[Import|Try|While|Assert|Break|Lambda|If|len]` — locks the pass/fail set + Break's documented values (co_diss = −0.032, null_diss = −0.066) + small-n exclusions.
 - `tests/test_ablation.py` — 5 tests on a toy nn.Module (no real model needed)
 - `tests/analysis/test_dissociation.py` — 5 tests including the documented Break-fails case
 
-**Notebooks (full pipeline):** [`notebooks/2_analysis/6_ablation.ipynb`](../notebooks/2_analysis/6_ablation.ipynb), [`notebooks/2_analysis/6b_ablation_double.ipynb`](../notebooks/2_analysis/6b_ablation_double.ipynb).
+**Regenerate:** `python experiments/fig7_dissociation.py --config-name paper/figure7_dissociation`
 
-**Plot:** Original figure 6 (06_double_dissociation.png) — not yet migrated to `experiments/`. Promotion candidate.
+**Plot:** F7.
+
+**Notebooks (full pipeline that produced the frozen ablation CSV):** [`notebooks/2_analysis/6_ablation.ipynb`](../notebooks/2_analysis/6_ablation.ipynb), [`notebooks/2_analysis/6b_ablation_double.ipynb`](../notebooks/2_analysis/6b_ablation_double.ipynb).
 
 ---
 
@@ -452,11 +456,11 @@ So "four equal clusters" → **"1 strong + 2 marginal + 1 random"**.
 
 **Locked by:** `tests/test_paper_numbers.py::test_f7_probe_accuracy_band` (min ≥ 0.97, max ≤ 1.00).
 
-**Regenerate (plot):** `python experiments/fig7_probe_accuracy.py --config-name paper/figure7_probe_accuracy`
+**Regenerate (plot):** `python experiments/figA4_probe_accuracy.py --config-name paper/figure7_probe_accuracy`
 
 **Regenerate (probes):** `notebooks/2_analysis/V2_probes.ipynb` — needs activations from V1.
 
-**Plot:** F7.
+**Plot:** A.4 left panel (probe accuracy).
 
 ---
 
@@ -480,9 +484,9 @@ So "four equal clusters" → **"1 strong + 2 marginal + 1 random"**.
 
 **Locked by:** `tests/test_paper_numbers.py::test_f8_peak_jaccard_cosine_correlation` (peak layer = 20, r = 0.645 ± 0.005).
 
-**Regenerate:** `python experiments/fig8_jaccard_cosine.py --config-name paper/figure8_jaccard_cosine`
+**Regenerate:** `python experiments/figA4_jaccard_cosine.py --config-name paper/figure8_jaccard_cosine`
 
-**Plot:** F8 (left = r per layer; right = L20 scatter).
+**Plot:** A.4 right panel (per-layer r + L20 scatter, typeset alongside A.4 left = probe accuracy).
 
 ---
 
@@ -492,30 +496,27 @@ So "four equal clusters" → **"1 strong + 2 marginal + 1 random"**.
 
 **Code path:** Identical to F5 — same `pairwise_jaccard_matrix` + `ward_linkage_from_jaccard` + `plot_dendrogram` pipeline, different cell (P, QW, L14).
 
-**Regenerate:** `python experiments/fig13_python_dendrogram.py --config-name paper/figure13_dendrogram`
+**Regenerate:** `python experiments/figA2_python_dendrogram.py --config-name paper/figure13_dendrogram`
 
-**Plot:** F13.
+**Plot:** A.2 + A.3 (DeepSeek companion).
 
 ---
 
-## Figure cross-reference
+## Figure cross-reference (v5 paper numbering)
 
 | Figure | Paper § | Script | Config |
 |---|---|---|---|
-| F1 a/b | §4.2 | `fig1_concept_scatter.py` | `figure1_concept_scatter.yaml` |
-| F2 | §4.3, §5.1 | `fig2_concept_fraction_profile.py` | `figure2_concept_fraction.yaml` |
-| F3 | §5.3 | `fig3_cross_language_sharing.py` | `figure3_cross_language_sharing.yaml` |
-| F4 | §4.4 | `fig4_temporal_dynamics.py` | `figure4_temporal_dynamics.yaml` |
-| F5a | §6.2 | `fig5_rust_dendrogram.py` | `figure5_dendrogram.yaml` |
-| F5b | §6.2 | `fig5_rust_dendrogram.py` | `figure5b_dendrogram.yaml` |
-| F6 | §6.2 | `fig6_four_cluster_test.py` | `figure6_four_cluster.yaml` |
-| F7 | §7.2 | `fig7_probe_accuracy.py` | `figure7_probe_accuracy.yaml` |
-| F8 | §7.3 | `fig8_jaccard_cosine.py` | `figure8_jaccard_cosine.yaml` |
-| F9 | §6.1 | `fig_circuit_size_by_flow_type.py` | `figure9_p_qw.yaml` |
-| F10 | §6.1 | `fig_circuit_size_by_flow_type.py` | `figure10_r_qw.yaml` |
-| F11 | §6.1 | `fig_circuit_size_by_flow_type.py` | `figure11_p_ds.yaml` |
-| F12 | §6.1 | `fig_circuit_size_by_flow_type.py` | `figure12_r_ds.yaml` |
-| F13 | App. E | `fig13_python_dendrogram.py` | `figure13_dendrogram.yaml` |
+| F1 (methodology pipeline schematic) | §3 | — (illustration, not a script) | — |
+| F2  Concept-fraction scatter (Py + R) | §4.2 | `experiments/fig2_concept_scatter.py` | `configs/paper/figure2_concept_scatter.yaml` |
+| F3  Concept-fraction profile by layer | §4.3, §5.1 | `experiments/fig3_concept_fraction_profile.py` | `configs/paper/figure3_concept_fraction.yaml` |
+| F4  Atomicity temporal dynamics | §4.4 | `experiments/fig4_temporal_dynamics.py` | `configs/paper/figure4_temporal_dynamics.yaml` |
+| F5  Cross-language sharing | §5.3 | `experiments/fig5_cross_language_sharing.py` | `configs/paper/figure5_cross_language_sharing.yaml` |
+| F6  Rust dendrogram + four-cluster test (two-panel combined) | §6.2 | `experiments/fig6_cluster_test.py` | `configs/paper/figure6_cluster_test.yaml` |
+| F7  Double dissociation | §7.1 | `experiments/fig7_dissociation.py` | `configs/paper/figure7_dissociation.yaml` |
+| A.1 Circuit size × 4 (lang, model) cells | §6.1 | `experiments/figA1_circuit_size_by_flow_type.py` | `configs/paper/figureA1_{p_qw,r_qw,p_ds,r_ds}.yaml` |
+| A.2 Python dendrogram × Qwen × L14 | App. (referenced from §6.2) | `experiments/figA2_python_dendrogram.py` | `configs/paper/figureA2_dendrogram.yaml` |
+| A.3 Python dendrogram × DeepSeek × L14 | App. (referenced from §6.2) | (same script) | `configs/paper/figureA3_dendrogram.yaml` |
+| A.4 Probe accuracy + Jaccard–cosine scatter (two PNGs typeset in LaTeX) | §7.2–§7.3 | `experiments/figA4_probe_accuracy.py` + `figA4_jaccard_cosine.py` | `configs/paper/figureA4_probe_accuracy.yaml` + `figureA4_jaccard_cosine.yaml` |
 
 ---
 
@@ -549,7 +550,7 @@ export ATLAS_DATA_ROOT=~/Data/New-Atlas
 pytest tests/test_paper_numbers.py
 
 # Reproduce any single figure:
-python experiments/fig5_rust_dendrogram.py --config-name paper/figure5_dendrogram
+python experiments/fig6_cluster_test.py --config-name paper/figure5_dendrogram
 # → results/atlas2x2_figure5_..._<timestamp>/figure5_rust_dendrogram_qwen.png
 ```
 

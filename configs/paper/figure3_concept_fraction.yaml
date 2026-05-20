@@ -13,7 +13,7 @@ defaults:
   - _self_
 
 figure:
-  name: figure2_concept_fraction_profile
+  name: figure3_concept_fraction_profile
 
 # Order controls line colour assignment (matplotlib default cycle).
 # Matches the legend order in the v1 paper figure.

@@ -8,7 +8,7 @@ defaults:
   - _self_
 
 figure:
-  name: figure10_circuit_size_rust_qwen
+  name: figureA1_circuit_size_rust_qwen
 
 model: QW
 lang: R

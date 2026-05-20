@@ -12,7 +12,7 @@ defaults:
   - _self_
 
 figure:
-  name: figure8_jaccard_cosine
+  name: figureA4_jaccard_cosine
 
 model: QW
 lang: P

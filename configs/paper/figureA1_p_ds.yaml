@@ -9,7 +9,7 @@ defaults:
   - _self_
 
 figure:
-  name: figure11_circuit_size_python_deepseek
+  name: figureA1_circuit_size_python_deepseek
 
 model: DS
 lang: P

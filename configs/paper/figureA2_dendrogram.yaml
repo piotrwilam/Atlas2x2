@@ -10,7 +10,7 @@ defaults:
   - _self_
 
 figure:
-  name: figure13_python_dendrogram_qwen
+  name: figureA2_python_dendrogram_qwen
 
 model: QW
 lang: P

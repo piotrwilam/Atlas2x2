@@ -9,7 +9,7 @@ defaults:
   - _self_
 
 figure:
-  name: figure3_cross_language_sharing
+  name: figure5_cross_language_sharing
 
 # Models in legend order — DS first (taller bars) so the colour assignment
 # matches the v1 paper (DS=blue, QW=orange).

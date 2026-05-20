@@ -1,27 +1,32 @@
 # @package _global_
-# Paper Figure 6: validation of the §6.2 four-cluster claim.
+# Paper Figure 6: Rust semantic clustering at Qwen × L14.
+# Two-panel figure for the §6.2 four-cluster claim:
+#   Panel A — Ward dendrogram on (1 − Jaccard) distance over the
+#             non-empty concept-only sets at L14 (53 leaves).
+#   Panel B — Per-group within-group Jaccard cohesion vs a same-size
+#             permutation null (10,000 draws, seed = 42).
 #
-# Tests whether each of the four hypothesised Rust meta-circuits at L14 in
-# Qwen has within-group Jaccard cohesion higher than a same-size random
-# draw from the universe of Rust concepts.
-#
-# Result (frozen from earlier validation, locked by tests/test_paper_numbers.py
-# for G1 and reproduced by this experiment for the full set):
+# Locked result (tests/test_paper_numbers.py):
 #   G1 type-system traits:    observed 0.535, p < 0.001  — STRONGLY significant
-#   G2 memory/ownership:      observed 0.190, p ≈ 0.052  — fails at α = 0.05
-#   G3 data definition:       observed 0.199, p ≈ 0.038  — borderline
-#   G4 control-flow + module: observed 0.129, p ≈ 0.296  — random
+#   G2 memory/ownership:      observed 0.190, p = 0.044  — marginal
+#   G3 data definition:       observed 0.199, p = 0.035  — marginal
+#   G4 control-flow + module: observed 0.129, p = 0.292  — indistinguishable
 
 defaults:
   - /default
   - _self_
 
 figure:
-  name: figure6_four_cluster_test
+  name: figure6_cluster_test
 
 model: QW
 lang: R
 layer: 14
+
+# Threshold colours the dendrogram branches. null = scipy default
+# (0.7 × max distance), which gives the four-colour cut at L14.
+color_threshold: null
+figsize: [14, 9]
 
 # Permutation-test RNG: locked at the function level so anyone rerunning
 # the script gets identical p-values to the digits reported in the paper.
