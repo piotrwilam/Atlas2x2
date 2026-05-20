@@ -1,0 +1,41 @@
+# @package _global_
+# Paper Figure 7: §7.1 causal double dissociation, Python × Qwen.
+# Per-(concept, layer) ablation of concept-only neurons (condition
+# co_eps05) against a size-matched random null. Four concepts pass with
+# strong margins at their peak-effect layer (Import, Try, While, Assert);
+# Break fails (random null is more dissociative); Lambda / len / If have
+# concept-only sets below ~20 neurons and produce no measurable effect.
+
+defaults:
+  - /default
+  - _self_
+
+figure:
+  name: figure7_dissociation
+
+model: QW
+lang: P
+
+# Concepts the §7.1 ablation was run on. Listed here so the script can
+# also report the small-n exclusions.
+tested_concepts:
+  - Assert
+  - Break
+  - Continue   # in CSV but no rows under co_eps05 — pipeline filtered (kept for visibility)
+  - For
+  - FunctionDef
+  - If
+  - Import
+  - Lambda
+  - Try
+  - While
+  - len
+
+# Concepts considered "cleanly testable" — n_ablated ≥ this at the
+# peak-effect layer. Below this, ablation has no measurable causal
+# effect (paper §7.1 notes "concepts with concept-only sets below
+# ~20 neurons produce no measurable causal effect").
+min_n_ablated: 20
+
+figsize: [10, 7]
+style: paper

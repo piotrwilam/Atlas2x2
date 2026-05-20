@@ -94,6 +94,51 @@ def load_jaccard_cosine_correlation(
     return out
 
 
+def load_dissociation_results(
+    *,
+    model: str,
+    lang: str,
+    data_root: Path | None = None,
+) -> dict[str, dict[int, dict[str, dict[str, float]]]]:
+    """Per-(concept, layer, condition) zero-ablation results from `*_6b_double_dissociation.csv`.
+
+    The CSV has per-row mean Δ-log-prob on object prompts and matched
+    checker prompts, under three ablation conditions:
+        - ``co_eps05``: concept-only neurons at ε = 0.5 (the §7.1 ablation)
+        - ``shared``:   neurons in the shared partition (control)
+        - ``random``:   size-matched random null from outside the three partitions
+
+    Only Python × Qwen has this artifact in the v1 release.
+
+    Returns
+    -------
+    Nested dict: concept → layer → condition → {`mean_delta_obj`,
+    `mean_delta_chk`, `std_delta_obj`, `std_delta_chk`, `n_ablated`,
+    `n_obj_prompts`, `n_chk_prompts`}.
+    """
+    root = Path(data_root) if data_root is not None else DATA_ROOT
+    path = root / f"{lang}_{model}_6b_double_dissociation.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"Expected dissociation file not found: {path}")
+
+    out: dict[str, dict[int, dict[str, dict[str, float]]]] = {}
+    with open(path) as f:
+        for row in csv.DictReader(f):
+            concept = row["concept"]  # ast__/builtin__/rust__-prefixed (kept as-is)
+            layer = int(float(row["layer"]))
+            condition = row["condition"]
+            out.setdefault(concept, {}).setdefault(layer, {})[condition] = {
+                "mean_delta_obj": float(row["mean_delta_obj"]),
+                "mean_delta_chk": float(row["mean_delta_chk"]),
+                "std_delta_obj": float(row["std_delta_obj"]),
+                "std_delta_chk": float(row["std_delta_chk"]),
+                "n_ablated": float(row["n_ablated"]),
+                "n_obj_prompts": float(row["n_obj_prompts"]),
+                "n_chk_prompts": float(row["n_chk_prompts"]),
+            }
+    return out
+
+
 def load_probe_weights(
     *,
     model: str,

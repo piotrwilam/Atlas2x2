@@ -21,6 +21,7 @@ from atlas.io import (
     load_concept_aggregates,
     load_concept_groups,
     load_cross_language_sharing,
+    load_dissociation_results,
     load_flow_type_assignments,
     load_jaccard_cosine_correlation,
     load_neuron_lists,
@@ -325,3 +326,207 @@ def test_f2_concept_group_counts(lang: str, model: str) -> None:
         f"({lang},{model}) concept-group counts drifted: got {dict(counts)}, "
         f"expected {expected}"
     )
+
+
+# §5.1 Rust-over-Python ratio and tier means (Appendix R row).
+def test_f3_rust_over_python_concept_fraction_ratios() -> None:
+    """Lock §5.1 ratios: 2.91× (Qwen), 2.07× (DeepSeek)."""
+    import statistics
+    for fname in (f"9_results_{lang}_{model}_eps0.5_cons0.8.xlsx"
+                  for lang in "PR" for model in ("QW", "DS")):
+        if not (DATA_ROOT / fname).exists():
+            pytest.skip(f"aggregates file not present at {DATA_ROOT}")
+
+    expected = {"QW": 2.91, "DS": 2.07}
+    for model in ("QW", "DS"):
+        p_agg = load_concept_aggregates(model=model, lang="P", eps=0.5, cons=0.8)
+        r_agg = load_concept_aggregates(model=model, lang="R", eps=0.5, cons=0.8)
+        p_mean = statistics.fmean(row["mean_cf"] for row in p_agg.values())
+        r_mean = statistics.fmean(row["mean_cf"] for row in r_agg.values())
+        ratio = r_mean / p_mean
+        assert ratio == pytest.approx(expected[model], abs=0.02), (
+            f"{model}: Rust/Python ratio drifted: got {ratio:.3f}×, expected {expected[model]}×"
+        )
+
+
+def test_python_qwen_tier_means_match_paper() -> None:
+    """Lock §5.1 Python × Qwen tier means: Modular 0.314, Non-modular 0.090, Builtin 0.024."""
+    fname = "9_results_P_QW_eps0.5_cons0.8.xlsx"
+    if not (DATA_ROOT / fname).exists():
+        pytest.skip(f"aggregates file not present at {DATA_ROOT}")
+    import statistics
+    from collections import defaultdict
+    agg = load_concept_aggregates(model="QW", lang="P", eps=0.5, cons=0.8)
+    by_group: dict[str, list[float]] = defaultdict(list)
+    for row in agg.values():
+        by_group[row["group"]].append(row["mean_cf"])
+    expected = {"Modular": 0.314, "Non-modular": 0.090, "Builtin": 0.024}
+    for g, want in expected.items():
+        got = statistics.fmean(by_group[g])
+        assert got == pytest.approx(want, abs=0.005), (
+            f"P×QW {g!r} tier mean drifted: got {got:.4f}, expected {want}"
+        )
+
+
+# §6.1 atomicity super-cluster: exact concept membership of P×QW `two_phase`.
+# NOTE: The v5 paper draft (§6.1) says the 7th concept is `Starred`, but the
+# frozen data places `ast__Starred` in the `late_emergence` flow type — the
+# actual 7th `two_phase` concept in P×QW is the pipeline artifact
+# `_isolated_` (after `builtin__` prefix strip). This test locks the data;
+# the paper text should reflect it (the line about "Starred" needs editing).
+P_QW_ATOMICITY_TWO_PHASE = {
+    "Assert", "Break", "Continue", "Import", "ImportFrom", "Pass", "_isolated_",
+}
+
+
+def test_p_qw_atomicity_two_phase_membership() -> None:
+    """Lock the exact P×QW two_phase set (paper §6.1)."""
+    if not (DATA_ROOT / "7_E6_flow_type_assignments.xlsx").exists():
+        pytest.skip(f"flow-type file not present at {DATA_ROOT}")
+    ft = load_flow_type_assignments(model="QW", lang="P")
+    actual = {c for c, t in ft.items() if t == "two_phase"}
+    assert actual == P_QW_ATOMICITY_TWO_PHASE, (
+        f"P×QW two_phase set drifted from frozen data: "
+        f"only in data: {actual - P_QW_ATOMICITY_TWO_PHASE}, "
+        f"only in expected: {P_QW_ATOMICITY_TWO_PHASE - actual}"
+    )
+
+
+# §6.1 flow-type agreement between Qwen and DeepSeek per language.
+# Paper claims 88% (Python), 84% (Rust). The agreement is over all concepts
+# present in both models' flow-type files (including those classified as
+# `unclassified` in one model — i.e. the full union of testable concepts).
+F6_1_FLOW_TYPE_AGREEMENT = {"P": 0.877, "R": 0.840}
+
+
+@pytest.mark.parametrize("lang", list(F6_1_FLOW_TYPE_AGREEMENT.keys()))
+def test_f6_1_flow_type_agreement_between_models(lang: str) -> None:
+    """Lock §6.1: flow-type agreement Py 88% / Rust 84% between QW and DS."""
+    if not (DATA_ROOT / "7_E6_flow_type_assignments.xlsx").exists():
+        pytest.skip(f"flow-type file not present at {DATA_ROOT}")
+    qw = load_flow_type_assignments(model="QW", lang=lang)
+    ds = load_flow_type_assignments(model="DS", lang=lang)
+    shared = set(qw) & set(ds)
+    agree = sum(1 for c in shared if qw[c] == ds[c])
+    rate = agree / len(shared)
+    expected = F6_1_FLOW_TYPE_AGREEMENT[lang]
+    assert rate == pytest.approx(expected, abs=0.005), (
+        f"{lang} flow-type agreement drifted: got {rate:.4f}, expected {expected}"
+    )
+
+
+# §7.2 probe band — tighten from "≥0.97" to exact endpoints + counts.
+def test_f7_probe_accuracy_exact_endpoints() -> None:
+    """Lock §7.2 probe band (97.6–99.7%), n_concepts=24, n_layers=28."""
+    if not (DATA_ROOT / "P_QW_V2_probe_results.csv").exists():
+        pytest.skip(f"probe results file not present at {DATA_ROOT}")
+    per_concept = load_probe_results(model="QW", lang="P")
+    assert len(per_concept) == 24, f"probe-tested concepts drifted: got {len(per_concept)}, expected 24"
+    layers = sorted({L for d in per_concept.values() for L in d})
+    assert len(layers) == 28, f"probe layer count drifted: got {len(layers)}, expected 28"
+    means = [
+        sum(d[L]["accuracy"] for d in per_concept.values() if L in d) /
+        sum(1 for d in per_concept.values() if L in d)
+        for L in layers
+    ]
+    assert min(means) == pytest.approx(0.976, abs=0.005), (
+        f"probe min drifted: got {min(means):.4f}, expected 0.976"
+    )
+    assert max(means) == pytest.approx(0.997, abs=0.005), (
+        f"probe max drifted: got {max(means):.4f}, expected 0.997"
+    )
+
+
+def test_f8_n_pairs_is_276() -> None:
+    """Lock §7.3 n_pairs = 276 (= C(24, 2))."""
+    if not (DATA_ROOT / "P_QW_V2_cosine_jaccard_correlation.csv").exists():
+        pytest.skip(f"correlation file not present at {DATA_ROOT}")
+    per_layer = load_jaccard_cosine_correlation(model="QW", lang="P")
+    n_pairs = {int(d["n_pairs"]) for d in per_layer.values()}
+    assert n_pairs == {276}, f"n_pairs drifted: got {n_pairs}, expected {{276}}"
+
+
+# §7.1 double-dissociation pass / fail set with locked margin values.
+# Paper claims: 4 pass (Import, Try, While, Assert); Break fails with
+# concept-only −0.032 and random −0.066; Lambda / If / len have
+# concept-only sets below ~20 neurons and show no measurable effect.
+F7_1_DISSOCIATION_EXPECTED = {
+    # concept → (peak_layer, n_ablated, co_diss, null_diss, verdict)
+    "Import": (21, 72, -0.0538, -0.0069, "pass"),
+    "Try":    (20, 473, -0.0534, +0.0655, "pass"),
+    "While":  (19, 299, -0.0510, +0.0418, "pass"),
+    "Assert": (18, 176, -0.0317, +0.0041, "pass"),
+    "Break":  (19, 362, -0.0324, -0.0663, "fail"),          # paper §7.1 explicit
+    "Lambda": (19, 9,    None,     None,   "no_effect"),     # n < 20
+    "If":     (19, 15,   None,     None,   "no_effect"),     # n < 20 (paper says 15)
+    "len":    (18, 2,    None,     None,   "no_effect"),     # n < 20
+}
+
+
+def _peak_layer_dissociation(per_layer, condition="co_eps05"):
+    best_layer, best_co = None, None
+    for L, conds in per_layer.items():
+        if condition not in conds:
+            continue
+        co = conds[condition]
+        diss = co["mean_delta_obj"] - co["mean_delta_chk"]
+        if best_co is None or diss < best_co:
+            best_co, best_layer = diss, L
+    return best_layer, best_co
+
+
+@pytest.mark.parametrize("concept", list(F7_1_DISSOCIATION_EXPECTED.keys()))
+def test_f7_1_dissociation_results(concept: str) -> None:
+    """Lock §7.1: peak layer, n_ablated, dissociation values, pass/fail."""
+    if not (DATA_ROOT / "P_QW_6b_double_dissociation.csv").exists():
+        pytest.skip(f"dissociation file not present at {DATA_ROOT}")
+    raw = load_dissociation_results(model="QW", lang="P")
+
+    # Resolve to the prefixed key (ast__/builtin__).
+    key = None
+    for prefix in ("ast__", "builtin__"):
+        if f"{prefix}{concept}" in raw:
+            key = f"{prefix}{concept}"
+            break
+    assert key is not None, f"{concept!r} not found in dissociation CSV"
+
+    per_layer = raw[key]
+    peak_L, _ = _peak_layer_dissociation(per_layer)
+    expected_layer, expected_n, expected_co, expected_null, verdict = (
+        F7_1_DISSOCIATION_EXPECTED[concept]
+    )
+    assert peak_L == expected_layer, (
+        f"{concept}: peak layer drifted: got L{peak_L}, expected L{expected_layer}"
+    )
+
+    conds = per_layer[peak_L]
+    n_ablated = int(conds["co_eps05"]["n_ablated"])
+    assert n_ablated == expected_n, (
+        f"{concept}: n_ablated drifted: got {n_ablated}, expected {expected_n}"
+    )
+
+    if verdict in {"pass", "fail"}:
+        co_diss = conds["co_eps05"]["mean_delta_obj"] - conds["co_eps05"]["mean_delta_chk"]
+        null_diss = conds["random"]["mean_delta_obj"] - conds["random"]["mean_delta_chk"]
+        assert co_diss == pytest.approx(expected_co, abs=0.0005), (
+            f"{concept}: concept-only dissociation drifted: got {co_diss:+.4f}, expected {expected_co:+.4f}"
+        )
+        assert null_diss == pytest.approx(expected_null, abs=0.0005), (
+            f"{concept}: random-null dissociation drifted: got {null_diss:+.4f}, expected {expected_null:+.4f}"
+        )
+        margin = null_diss - co_diss
+        if verdict == "pass":
+            assert margin > 0, (
+                f"{concept}: should pass but margin {margin:+.4f} ≤ 0 "
+                f"(co_diss={co_diss:+.4f}, null_diss={null_diss:+.4f})"
+            )
+        else:  # fail
+            assert margin < 0, (
+                f"{concept}: should fail (random null more dissociative) but margin "
+                f"{margin:+.4f} ≥ 0"
+            )
+    else:
+        # no_effect — just verify n is small as documented
+        assert n_ablated < 20, (
+            f"{concept}: documented as 'no measurable effect' but n_ablated={n_ablated} ≥ 20"
+        )
