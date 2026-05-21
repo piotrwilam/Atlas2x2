@@ -9,7 +9,7 @@ description = "A Cross-Language Circuit Atlas for Code Models — Atlas2x2 paper
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
-authors = [{ name = "Piotr Wilam", email = "piotr.wilam.25@ucl.ac.uk" }]
+authors = [{ name = "Piotr Wilam", email = "piotrwilam@gmail.com" }]
 keywords = ["mechanistic-interpretability", "code-models", "transformers"]
 classifiers = [
     "License :: OSI Approved :: Apache Software License",
@@ -49,8 +49,8 @@ extraction = [
 ]
 
 [project.urls]
-Repository = "https://github.com/piotrwilam/New-Atlas"
-"Public release" = "https://github.com/piotrwilam/Atlas2x2"
+Repository = "https://github.com/piotrwilam/Atlas2x2"
+Data = "https://huggingface.co/datasets/piotrwilam/Atlas2x2"
 
 [tool.setuptools.packages.find]
 include = ["atlas*"]
