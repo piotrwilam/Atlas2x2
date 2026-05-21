@@ -14,7 +14,7 @@ A cross-model, cross-language mechanistic-interpretability study: we extract neu
 git clone https://github.com/piotrwilam/Atlas2x2.git
 cd Atlas2x2
 uv sync                                    # or: python -m venv .venv && pip install -e .
-export DATA_ROOT=/path/to/Atlas2x2-data    # point at the HF dataset mirror
+export ATLAS_DATA_ROOT=~/Data/Atlas2x2     # cache dir; missing files auto-fetch from HF
 ```
 
 Verify the paper's locked numbers against the released artifacts:
@@ -22,6 +22,8 @@ Verify the paper's locked numbers against the released artifacts:
 ```bash
 pytest tests/test_paper_numbers.py -v
 ```
+
+The first run will download the Tier-1 files (~4 MB) on demand into `$ATLAS_DATA_ROOT`. Subsequent runs use the local cache. Set `ATLAS_HF_OFFLINE=1` to disable the fallback.
 
 Regenerate any paper figure from its config:
 

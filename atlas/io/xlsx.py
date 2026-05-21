@@ -16,7 +16,7 @@ from pathlib import Path
 
 import openpyxl
 
-from atlas.paths import DATA_ROOT
+from atlas.io.hf import resolve
 
 _VALID_MODELS = {"QW", "DS"}
 _VALID_LANGS = {"P", "R"}
@@ -75,16 +75,13 @@ def load_neuron_lists(
     )
     assert isinstance(layer, int) and layer >= 0, f"layer must be non-negative int, got {layer!r}"
 
-    root = Path(data_root) if data_root is not None else DATA_ROOT
     prefixes = _PREFIXES[lang]
     col_index = {"concept_only": 5, "both": 6, "token_only": 7}[partition]
 
     out: dict[str, set[int]] = {}
     for part in (1, 2):
         fname = f"{lang}_{model}_4_neuron_list_eps{eps}_cons{cons}_layers_part{part}_both.xlsx"
-        path = root / fname
-        if not path.exists():
-            raise FileNotFoundError(f"Expected neuron-list file not found: {path}")
+        path = resolve(fname, data_root=data_root)
         wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
         ws = wb[wb.sheetnames[0]]
         for i, row in enumerate(ws.iter_rows(values_only=True)):
@@ -136,15 +133,12 @@ def load_concept_sizes_by_layer(
         f"partition must be one of {sorted(valid_partitions)}, got {partition!r}"
     )
 
-    root = Path(data_root) if data_root is not None else DATA_ROOT
     prefixes = _PREFIXES[lang]
 
     out: dict[str, dict[int, int]] = {}
     for part in (1, 2):
         fname = f"{lang}_{model}_4_neuron_list_eps{eps}_cons{cons}_layers_part{part}_both.xlsx"
-        path = root / fname
-        if not path.exists():
-            raise FileNotFoundError(f"Expected neuron-list file not found: {path}")
+        path = resolve(fname, data_root=data_root)
         wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
         ws = wb[wb.sheetnames[0]]
         for i, row in enumerate(ws.iter_rows(values_only=True)):
@@ -185,11 +179,7 @@ def load_concept_aggregates(
     assert model in _VALID_MODELS, f"model must be one of {_VALID_MODELS}, got {model!r}"
     assert lang in _VALID_LANGS, f"lang must be one of {_VALID_LANGS}, got {lang!r}"
 
-    root = Path(data_root) if data_root is not None else DATA_ROOT
-    path = root / f"9_results_{lang}_{model}_eps{eps}_cons{cons}.xlsx"
-    if not path.exists():
-        raise FileNotFoundError(f"Expected aggregates file not found: {path}")
-
+    path = resolve(f"9_results_{lang}_{model}_eps{eps}_cons{cons}.xlsx", data_root=data_root)
     prefixes = _PREFIXES[lang]
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     ws = wb[wb.sheetnames[0]]
@@ -241,10 +231,7 @@ def load_cross_language_sharing(
     -------
     dict mapping (model, equivalence_class) → dict mapping layer → sharing_fraction.
     """
-    root = Path(data_root) if data_root is not None else DATA_ROOT
-    path = root / "7_E7_cross_language_results.xlsx"
-    if not path.exists():
-        raise FileNotFoundError(f"Expected cross-language file not found: {path}")
+    path = resolve("7_E7_cross_language_results.xlsx", data_root=data_root)
 
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     ws = wb[wb.sheetnames[0]]
@@ -284,11 +271,7 @@ def load_flow_type_assignments(
     assert model in _VALID_MODELS, f"model must be one of {_VALID_MODELS}, got {model!r}"
     assert lang in _VALID_LANGS, f"lang must be one of {_VALID_LANGS}, got {lang!r}"
 
-    root = Path(data_root) if data_root is not None else DATA_ROOT
-    path = root / "7_E6_flow_type_assignments.xlsx"
-    if not path.exists():
-        raise FileNotFoundError(f"Expected flow-type file not found: {path}")
-
+    path = resolve("7_E6_flow_type_assignments.xlsx", data_root=data_root)
     prefixes = _PREFIXES[lang]
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     ws = wb[wb.sheetnames[0]]

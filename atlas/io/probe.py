@@ -21,7 +21,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from atlas.paths import DATA_ROOT
+from atlas.io.hf import resolve
 
 
 def load_probe_results(
@@ -37,10 +37,7 @@ def load_probe_results(
     dict mapping concept name (no prefix — the CSV stores plain names) →
     dict mapping layer → {`accuracy`, `accuracy_std`, `n_object`, `n_checker`}.
     """
-    root = Path(data_root) if data_root is not None else DATA_ROOT
-    path = root / f"{lang}_{model}_V2_probe_results.csv"
-    if not path.exists():
-        raise FileNotFoundError(f"Expected probe-results file not found: {path}")
+    path = resolve(f"{lang}_{model}_V2_probe_results.csv", data_root=data_root)
 
     out: dict[str, dict[int, dict[str, float]]] = {}
     with open(path) as f:
@@ -70,10 +67,7 @@ def load_jaccard_cosine_correlation(
     dict mapping layer → {`pearson_r`, `spearman_rho`, `p_pearson`,
     `p_spearman`, `n_pairs`}.
     """
-    root = Path(data_root) if data_root is not None else DATA_ROOT
-    path = root / f"{lang}_{model}_V2_cosine_jaccard_correlation.csv"
-    if not path.exists():
-        raise FileNotFoundError(f"Expected correlation file not found: {path}")
+    path = resolve(f"{lang}_{model}_V2_cosine_jaccard_correlation.csv", data_root=data_root)
 
     out: dict[int, dict[str, float]] = {}
     with open(path) as f:
@@ -116,10 +110,7 @@ def load_dissociation_results(
     `mean_delta_chk`, `std_delta_obj`, `std_delta_chk`, `n_ablated`,
     `n_obj_prompts`, `n_chk_prompts`}.
     """
-    root = Path(data_root) if data_root is not None else DATA_ROOT
-    path = root / f"{lang}_{model}_6b_double_dissociation.csv"
-    if not path.exists():
-        raise FileNotFoundError(f"Expected dissociation file not found: {path}")
+    path = resolve(f"{lang}_{model}_6b_double_dissociation.csv", data_root=data_root)
 
     out: dict[str, dict[int, dict[str, dict[str, float]]]] = {}
     with open(path) as f:
@@ -158,10 +149,7 @@ def load_probe_weights(
     """
     import numpy as np  # local import — numpy isn't a hard dep of io/probe
 
-    root = Path(data_root) if data_root is not None else DATA_ROOT
-    path = root / f"{lang}_{model}_V2_weight_vectors.npz"
-    if not path.exists():
-        raise FileNotFoundError(f"Expected probe-weights file not found: {path}")
+    path = resolve(f"{lang}_{model}_V2_weight_vectors.npz", data_root=data_root)
 
     raw = np.load(path, allow_pickle=False)
     if layer is None:
