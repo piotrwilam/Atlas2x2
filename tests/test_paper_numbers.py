@@ -36,8 +36,6 @@ pytestmark = pytest.mark.requires_data
 @pytest.fixture(scope="module")
 def r_qw_l14() -> dict[str, set[int]]:
     """Concept-only sets for Rust × Qwen × L14 × eps=0.5 × cons=0.8."""
-    if not (DATA_ROOT / "R_QW_4_neuron_list_eps0.5_cons0.8_layers_part1_both.xlsx").exists():
-        pytest.skip(f"frozen artifacts not present at {DATA_ROOT}")
     masks = load_neuron_lists(
         model="QW", lang="R", eps=0.5, cons=0.8, layer=14, partition="concept_only",
     )
@@ -89,8 +87,6 @@ def test_f6_g1_permutation_p_value(r_qw_l14: dict) -> None:
 def r_qw_l14_with_empties() -> dict[str, set[int]]:
     """Concept-only sets including those that are empty at L14. The null
     universe in the F6 test samples from this full pool."""
-    if not (DATA_ROOT / "R_QW_4_neuron_list_eps0.5_cons0.8_layers_part1_both.xlsx").exists():
-        pytest.skip(f"frozen artifacts not present at {DATA_ROOT}")
     return load_neuron_lists(
         model="QW", lang="R", eps=0.5, cons=0.8, layer=14, partition="concept_only",
     )
@@ -169,8 +165,6 @@ ATOMICITY_SUPER_CLUSTER = {
 @pytest.mark.parametrize("lang,model", list(F9_F12_FLOW_TYPE_COUNTS.keys()))
 def test_f9_f12_flow_type_counts(lang: str, model: str) -> None:
     """Lock the §6.1 flow-type distribution per (lang, model) cell."""
-    if not (DATA_ROOT / "7_E6_flow_type_assignments.xlsx").exists():
-        pytest.skip(f"flow-type file not present at {DATA_ROOT}")
     flow_types = load_flow_type_assignments(model=model, lang=lang)
     counts = Counter(flow_types.values())
     expected = F9_F12_FLOW_TYPE_COUNTS[(lang, model)]
@@ -185,8 +179,6 @@ def test_p_qw_two_phase_is_exactly_the_atomicity_super_cluster() -> None:
     classified `two_phase` are exactly the CSP-Atlas atomicity set
     {Assert, Break, Continue, Import, ImportFrom, Pass} — no more,
     no fewer. Pinning to the scientific claim, not the row count."""
-    if not (DATA_ROOT / "7_E6_flow_type_assignments.xlsx").exists():
-        pytest.skip(f"flow-type file not present at {DATA_ROOT}")
     flow_types = load_flow_type_assignments(model="QW", lang="P")
     two_phase = {c for c, t in flow_types.items() if t == "two_phase"}
     assert two_phase == ATOMICITY_SUPER_CLUSTER, (
@@ -202,10 +194,6 @@ def test_f9_f12_flow_type_classifier_roundtrip(lang: str, model: str) -> None:
     rule-cascade classifier to the data, so any drift in either source
     is caught."""
     fname = f"{lang}_{model}_4_neuron_list_eps0.5_cons0.8_layers_part1_both.xlsx"
-    if not (DATA_ROOT / fname).exists():
-        pytest.skip(f"neuron-list files not present at {DATA_ROOT}")
-    if not (DATA_ROOT / "7_E6_flow_type_assignments.xlsx").exists():
-        pytest.skip(f"flow-type file not present at {DATA_ROOT}")
 
     from atlas.analysis import classify_all_flow_types
     from atlas.io import load_concept_sizes_by_layer
@@ -252,8 +240,6 @@ F1_SPEARMAN_RHO = {"P": 0.638, "R": 0.673}
 def test_f7_probe_accuracy_band() -> None:
     """Lock the §7.3 claim '97–100% classification accuracy at every
     one of the 28 layers' on Qwen × Python."""
-    if not (DATA_ROOT / "P_QW_V2_probe_results.csv").exists():
-        pytest.skip(f"probe results file not present at {DATA_ROOT}")
     per_concept = load_probe_results(model="QW", lang="P")
     layers = sorted({L for d in per_concept.values() for L in d})
     means = [
@@ -273,8 +259,6 @@ def test_f7_probe_accuracy_band() -> None:
 
 def test_f8_peak_jaccard_cosine_correlation() -> None:
     """Lock the §7.3 claim 'r peaks at 0.645 at L20'."""
-    if not (DATA_ROOT / "P_QW_V2_cosine_jaccard_correlation.csv").exists():
-        pytest.skip(f"correlation file not present at {DATA_ROOT}")
     per_layer = load_jaccard_cosine_correlation(model="QW", lang="P")
     layers = sorted(per_layer.keys())
     rs = [per_layer[L]["pearson_r"] for L in layers]
@@ -291,8 +275,6 @@ def test_f1_concept_fraction_spearman(lang: str) -> None:
     concept-fraction at (lang, eps=0.5, cons=0.8)."""
     from scipy.stats import spearmanr
     fname = f"9_results_{lang}_QW_eps0.5_cons0.8.xlsx"
-    if not (DATA_ROOT / fname).exists():
-        pytest.skip(f"aggregates file not present at {DATA_ROOT}")
     qw = load_concept_aggregates(model="QW", lang=lang, eps=0.5, cons=0.8)
     ds = load_concept_aggregates(model="DS", lang=lang, eps=0.5, cons=0.8)
     shared = sorted(set(qw) & set(ds))
@@ -311,8 +293,6 @@ def test_f3_cross_language_sharing_ratio() -> None:
     claims 2.3× but the data gives 1.94× — locked here so any future
     drift in the data is caught and the §5.3 prose stays consistent
     with the locked value, whichever the v3 paper settles on."""
-    if not (DATA_ROOT / "7_E7_cross_language_results.xlsx").exists():
-        pytest.skip(f"cross-language file not present at {DATA_ROOT}")
     raw = load_cross_language_sharing()
     classes = sorted({c for (_m, c) in raw})
     import statistics
@@ -337,8 +317,6 @@ def test_f3_cross_language_sharing_ratio() -> None:
 def test_f2_concept_group_counts(lang: str, model: str) -> None:
     """Lock the §5.1 group counts per cell."""
     fname = f"9_results_{lang}_{model}_eps0.5_cons0.8.xlsx"
-    if not (DATA_ROOT / fname).exists():
-        pytest.skip(f"results file not present at {DATA_ROOT}")
     groups = load_concept_groups(model=model, lang=lang, eps=0.5, cons=0.8)
     counts = Counter(groups.values())
     expected = F2_CONCEPT_GROUP_COUNTS[(lang, model)]
@@ -352,10 +330,6 @@ def test_f2_concept_group_counts(lang: str, model: str) -> None:
 def test_f3_rust_over_python_concept_fraction_ratios() -> None:
     """Lock §5.1 ratios: 2.91× (Qwen), 2.07× (DeepSeek)."""
     import statistics
-    for fname in (f"9_results_{lang}_{model}_eps0.5_cons0.8.xlsx"
-                  for lang in "PR" for model in ("QW", "DS")):
-        if not (DATA_ROOT / fname).exists():
-            pytest.skip(f"aggregates file not present at {DATA_ROOT}")
 
     expected = {"QW": 2.91, "DS": 2.07}
     for model in ("QW", "DS"):
@@ -372,8 +346,6 @@ def test_f3_rust_over_python_concept_fraction_ratios() -> None:
 def test_python_qwen_tier_means_match_paper() -> None:
     """Lock §5.1 Python × Qwen tier means: Modular 0.314, Non-modular 0.090, Builtin 0.024."""
     fname = "9_results_P_QW_eps0.5_cons0.8.xlsx"
-    if not (DATA_ROOT / fname).exists():
-        pytest.skip(f"aggregates file not present at {DATA_ROOT}")
     import statistics
     from collections import defaultdict
     agg = load_concept_aggregates(model="QW", lang="P", eps=0.5, cons=0.8)
@@ -409,8 +381,6 @@ def test_p_qw_atomicity_super_cluster_is_two_phase() -> None:
     pipeline-internal `two_phase` row (`_isolated_`) that exists in the
     flow-type file but is not a substantive Python concept.
     """
-    if not (DATA_ROOT / "7_E6_flow_type_assignments.xlsx").exists():
-        pytest.skip(f"flow-type file not present at {DATA_ROOT}")
     ft = load_flow_type_assignments(model="QW", lang="P")
     for concept in sorted(ATOMICITY_SUPER_CLUSTER):
         assert concept in ft, (
@@ -432,8 +402,6 @@ F6_1_FLOW_TYPE_AGREEMENT = {"P": 0.886, "R": 0.851}
 @pytest.mark.parametrize("lang", list(F6_1_FLOW_TYPE_AGREEMENT.keys()))
 def test_f6_1_flow_type_agreement_between_models(lang: str) -> None:
     """Lock §6.1: flow-type agreement Py 88% / Rust 84% between QW and DS."""
-    if not (DATA_ROOT / "7_E6_flow_type_assignments.xlsx").exists():
-        pytest.skip(f"flow-type file not present at {DATA_ROOT}")
     qw = load_flow_type_assignments(model="QW", lang=lang)
     ds = load_flow_type_assignments(model="DS", lang=lang)
     shared = set(qw) & set(ds)
@@ -448,8 +416,6 @@ def test_f6_1_flow_type_agreement_between_models(lang: str) -> None:
 # §7.2 probe band — tighten from "≥0.97" to exact endpoints + counts.
 def test_f7_probe_accuracy_exact_endpoints() -> None:
     """Lock §7.2 probe band (97.6–99.7%), n_concepts=24, n_layers=28."""
-    if not (DATA_ROOT / "P_QW_V2_probe_results.csv").exists():
-        pytest.skip(f"probe results file not present at {DATA_ROOT}")
     per_concept = load_probe_results(model="QW", lang="P")
     assert len(per_concept) == 24, f"probe-tested concepts drifted: got {len(per_concept)}, expected 24"
     layers = sorted({L for d in per_concept.values() for L in d})
@@ -469,8 +435,6 @@ def test_f7_probe_accuracy_exact_endpoints() -> None:
 
 def test_f8_n_pairs_is_276() -> None:
     """Lock §7.3 n_pairs = 276 (= C(24, 2))."""
-    if not (DATA_ROOT / "P_QW_V2_cosine_jaccard_correlation.csv").exists():
-        pytest.skip(f"correlation file not present at {DATA_ROOT}")
     per_layer = load_jaccard_cosine_correlation(model="QW", lang="P")
     n_pairs = {int(d["n_pairs"]) for d in per_layer.values()}
     assert n_pairs == {276}, f"n_pairs drifted: got {n_pairs}, expected {{276}}"
@@ -508,8 +472,6 @@ def _peak_layer_dissociation(per_layer, condition="co_eps05"):
 @pytest.mark.parametrize("concept", list(F7_1_DISSOCIATION_EXPECTED.keys()))
 def test_f7_1_dissociation_results(concept: str) -> None:
     """Lock §7.1: peak layer, n_ablated, dissociation values, pass/fail."""
-    if not (DATA_ROOT / "P_QW_6b_double_dissociation.csv").exists():
-        pytest.skip(f"dissociation file not present at {DATA_ROOT}")
     raw = load_dissociation_results(model="QW", lang="P")
 
     # Resolve to the prefixed key (ast__/builtin__).
