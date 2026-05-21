@@ -69,7 +69,18 @@ def plot_temporal_dynamics(
         ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    ax.legend(loc="upper left", fontsize=8, frameon=True, framealpha=0.95)
+    # Legend below the axes in two rows so it does not occlude the curves.
+    n_lines = len(concepts)
+    ncol = min(2, max(1, (n_lines + 1) // 3))
+    ax.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.18),
+        ncol=ncol,
+        fontsize=8,
+        frameon=False,
+        columnspacing=1.0,
+        handlelength=1.2,
+    )
     return fig
 
 
@@ -157,7 +168,17 @@ def plot_circuit_size_overlay(
             color=resolved[g], linewidth=2.0,
             label=f"{g} ({counts[g]})",
         ))
-    ax.legend(handles=handles, loc="upper left", fontsize=8, frameon=True, framealpha=0.95)
+    ncol = min(3, max(1, (len(handles) + 1) // 2))
+    ax.legend(
+        handles=handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.32),
+        ncol=ncol,
+        fontsize=8,
+        frameon=False,
+        columnspacing=1.0,
+        handlelength=1.2,
+    )
 
     if title:
         ax.set_title(title)

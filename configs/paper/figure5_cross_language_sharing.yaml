@@ -18,5 +18,5 @@ models: [DS, QW]
 # H6 threshold from §5.3 — bars must clear 10 % to count as significant sharing.
 h6_threshold: 0.10
 
-figsize: [13, 6]
+figsize: [2.95, 1.9]
 style: paper

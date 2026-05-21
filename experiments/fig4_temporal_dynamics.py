@@ -67,7 +67,10 @@ def main(cfg: DictConfig) -> None:
             },
         })
 
-    fig.suptitle(cfg.suptitle, y=1.02, fontsize=11)
+    # Supertitle suppressed: the §4.4 narrative is in the body caption,
+    # not on the figure itself ("F4: The 'How' axis…" is an internal label).
+    if cfg.get("show_suptitle", False):
+        fig.suptitle(cfg.suptitle, y=1.02, fontsize=11)
     fig.tight_layout()
 
     out_dir = Path(HydraConfig.get().runtime.output_dir)

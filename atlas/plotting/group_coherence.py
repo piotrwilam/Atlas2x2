@@ -31,13 +31,15 @@ _NULL_BAND_COLOR = "lightgray"
 
 
 def _significance_label(p: float) -> str:
+    # Three-line layout so the "p =" prefix and the value sit on separate
+    # lines, keeping each row narrow enough for column-width plots.
     if p < 0.001:
-        return "***\np < 0.001"
+        return "***\np <\n0.001"
     if p < 0.01:
-        return f"**\np = {p:.3f}"
+        return f"**\np =\n{p:.3f}"
     if p < 0.05:
-        return f"*\np = {p:.3f}"
-    return f"n.s.\np = {p:.3f}"
+        return f"*\np =\n{p:.3f}"
+    return f"n.s.\np =\n{p:.3f}"
 
 
 def plot_group_coherence(
@@ -114,18 +116,31 @@ def plot_group_coherence(
     ax.set_ylabel("Mean pairwise Jaccard")
     ax.set_ylim(0, max(observed.max(), null_p95.max()) * 1.25)
     if title:
-        ax.set_title(title)
+        ax.set_title(title, fontsize=8)
 
     legend_elements = [
         Patch(color=_NULL_BAND_COLOR, alpha=0.7,
-              label="null mean → 95th percentile"),
+              label="null mean →\n95th percentile"),
         Patch(color=_SIG_COLOR, alpha=0.85,
-              label=f"observed (p < {alpha})"),
+              label=f"observed\n(p < {alpha})"),
         Patch(color=_NS_COLOR, alpha=0.85,
-              label=f"observed (p ≥ {alpha})"),
+              label=f"observed\n(p ≥ {alpha})"),
     ]
-    ax.legend(handles=legend_elements, loc="upper right", fontsize=8,
-              frameon=True, framealpha=0.95)
+    # Compact legend box widened ~50% via longer handles + handle-to-text
+    # padding. Multi-row labels above wrap each entry into 2 lines.
+    ax.legend(
+        handles=legend_elements,
+        loc="upper right",
+        fontsize=6,
+        frameon=True,
+        framealpha=0.95,
+        handlelength=2.0,
+        handleheight=0.9,
+        handletextpad=0.6,
+        labelspacing=0.3,
+        borderpad=0.5,
+        borderaxespad=0.3,
+    )
 
     if owns_fig:
         fig.tight_layout()

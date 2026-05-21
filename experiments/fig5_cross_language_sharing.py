@@ -43,20 +43,25 @@ def main(cfg: DictConfig) -> None:
     fig, ax = plt.subplots(figsize=tuple(cfg.figsize))
     n_classes = len(classes)
     n_models = len(models)
-    width = 0.8 / n_models
+    # Slim bars so all 14 fit in a single column. Width is in data units
+    # (one unit per equivalence class); two bars per class with a small gap.
+    width = 0.32
     x = np.arange(n_classes)
     for i, m in enumerate(models):
         offsets = x + (i - (n_models - 1) / 2) * width
         heights = [means[(m, c)] for c in classes]
         ax.bar(offsets, heights, width=width, label=m)
-    ax.axhline(cfg.h6_threshold, color="red", linestyle="--",
-               label=f"H6 threshold ({int(cfg.h6_threshold*100)}%)")
+    ax.axhline(cfg.h6_threshold, color="red", linestyle="--", linewidth=0.8,
+               label=f"{int(cfg.h6_threshold*100)}%")
     ax.set_xticks(x)
-    ax.set_xticklabels(classes, rotation=20, ha="right")
-    ax.set_ylabel("Mean sharing fraction")
-    ax.set_xlabel("equivalence_class")
-    ax.set_title("Cross-language sharing by abstract concept")
-    ax.legend(loc="upper right")
+    ax.set_xticklabels(classes, rotation=45, ha="right", fontsize=8)
+    ax.set_ylabel("Mean sharing\nfraction")
+    ax.set_ylim(0, 0.55)
+    ax.set_title("Cross-language sharing")
+    # Legend shifted right of the plot so it doesn't overlap the bars.
+    ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0),
+              frameon=False, fontsize=8,
+              handlelength=1.0, handletextpad=0.4)
     fig.tight_layout()
 
     out_dir = Path(HydraConfig.get().runtime.output_dir)

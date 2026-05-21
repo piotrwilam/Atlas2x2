@@ -46,11 +46,11 @@ def main(cfg: DictConfig) -> None:
     lo = [mean_per_layer[L] - std_per_layer[L] for L in xs]
     hi = [mean_per_layer[L] + std_per_layer[L] for L in xs]
     ax.fill_between(xs, lo, hi, alpha=0.2, color="#1f77b4")
-    ax.plot(xs, ys, marker="o", color="#1f77b4", linewidth=1.6)
+    ax.plot(xs, ys, marker="o", markersize=3, color="#1f77b4", linewidth=1.4)
     ax.axhline(cfg.chance, color="gray", linestyle="--", label="chance")
     ax.set_ylim(cfg.ymin, cfg.ymax)
     ax.set_xlabel("Layer")
-    ax.set_ylabel("Probe 1 Accuracy (object vs checker)")
+    ax.set_ylabel("Probe 1 Accuracy\n(object vs checker)")
     ax.set_title(f"{cfg.lang}_{cfg.model}: Probe accuracy by layer")
     ax.legend(loc="center right")
     fig.tight_layout()

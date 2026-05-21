@@ -48,16 +48,19 @@ def main(cfg: DictConfig) -> None:
         y = [ds[c]["mean_cf"] for c in shared]
         rho, p = cross_model_correlation(x, y, method="spearman")
 
+        # No points have y > 0.33 — y-axis capped at 0.33. The y=x
+        # reference is drawn (no legend entry — its meaning is obvious).
+        # Dots are kept small so the cloud is readable at column width.
+        y_max = 0.33
         fig, ax = plt.subplots(figsize=tuple(cfg.figsize))
-        ax.scatter(x, y, alpha=0.65, edgecolors="white", linewidths=0.5)
+        ax.scatter(x, y, s=18, alpha=0.65, edgecolors="white", linewidths=0.4)
         ax.plot([0, cfg.axis_max], [0, cfg.axis_max],
-                color="red", linestyle="--", alpha=0.7, label="y=x")
+                color="red", linestyle="--", alpha=0.6, linewidth=0.9)
         ax.set_xlim(-0.005, cfg.axis_max)
-        ax.set_ylim(-0.005, cfg.axis_max)
+        ax.set_ylim(-0.005, y_max)
         ax.set_xlabel("Concept fraction (QW)")
         ax.set_ylabel("Concept fraction (DS)")
-        ax.set_title(f"{panel.title_prefix}: Concept fraction QW vs DS (rho={rho:.3f})")
-        ax.legend(loc="upper left")
+        ax.set_title(f"{panel.title_prefix}: $\\rho = {rho:.3f}$")
         fig.tight_layout()
 
         out_png = out_dir / f"{panel.name}.png"

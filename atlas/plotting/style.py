@@ -12,6 +12,10 @@ import matplotlib as mpl
 
 _STYLES: dict[str, dict] = {
     "paper": {
+        # Figures are embedded with \includegraphics (no width spec) so
+        # LaTeX does NOT rescale them — matplotlib pt = visible pt exactly.
+        # Body text in the paper is 11pt; figure titles target 10pt and
+        # axis text 8-9pt, giving a clear hierarchy under the body font.
         "font.family": "serif",
         "font.size": 9,
         "axes.titlesize": 10,
@@ -19,6 +23,26 @@ _STYLES: dict[str, dict] = {
         "xtick.labelsize": 8,
         "ytick.labelsize": 8,
         "legend.fontsize": 8,
+        "figure.dpi": 160,
+        "savefig.dpi": 300,
+        "savefig.bbox": "tight",
+        "axes.grid": True,
+        "grid.alpha": 0.25,
+        "lines.linewidth": 1.4,
+    },
+    "paper-wide": {
+        # For figures that must be rendered at large native sizes (e.g.
+        # dendrograms with ~50 leaves) and are then scaled to text width
+        # in the paper (~0.48x). Fonts are pre-multiplied so the visible
+        # size lands just under the 11pt body — titles ≈9.6pt, labels
+        # ≈8.6pt, ticks/leaves ≈8.2pt.
+        "font.family": "serif",
+        "font.size": 18,
+        "axes.titlesize": 20,
+        "axes.labelsize": 18,
+        "xtick.labelsize": 17,
+        "ytick.labelsize": 17,
+        "legend.fontsize": 17,
         "figure.dpi": 160,
         "savefig.dpi": 300,
         "savefig.bbox": "tight",

@@ -15,5 +15,5 @@ model: DS
 lang: P
 partition: universal
 
-figsize: [14, 5]
+figsize: [2.95, 2.6]
 style: paper

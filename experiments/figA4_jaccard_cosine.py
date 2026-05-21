@@ -54,21 +54,26 @@ def main(cfg: DictConfig) -> None:
     )
     jacc, cos, r_focus = pairwise_cosine_vs_jaccard(weights, masks)
 
-    fig, axes = plt.subplots(1, 2, figsize=tuple(cfg.figsize))
+    # Asymmetric panel widths: the layer-line plot is narrow but tall,
+    # the scatter benefits from more horizontal room (axis labels + dots).
+    fig, axes = plt.subplots(
+        1, 2,
+        figsize=tuple(cfg.figsize),
+        gridspec_kw={"width_ratios": [1.0, 2.0]},
+    )
 
-    axes[0].plot(layers, rs, marker="o", color="#1f77b4", linewidth=1.6)
-    axes[0].axhline(cfg.r_target, color="red", linestyle="--",
-                    label=f"r = {cfg.r_target} target")
+    axes[0].plot(layers, rs, marker="o", markersize=3, color="#1f77b4", linewidth=1.4)
+    # The "r = 0.7 target" reference line was a development artifact;
+    # the actual peak (0.645 at L20) is the reported result.
     axes[0].axhline(0, color="gray", linewidth=0.5)
     axes[0].set_xlabel("Layer")
-    axes[0].set_ylabel("Pearson r (Jaccard vs Cosine)")
-    axes[0].set_title(f"{cfg.lang}_{cfg.model}: Jaccard-Cosine Correlation")
-    axes[0].legend(loc="center left")
+    axes[0].set_ylabel("Pearson r (Jacc.~vs Cos.)")
+    axes[0].set_title("r by layer")
 
-    axes[1].scatter(jacc, cos, alpha=0.55, edgecolors="white", linewidths=0.4)
+    axes[1].scatter(jacc, cos, s=8, alpha=0.55, edgecolors="white", linewidths=0.3)
     axes[1].set_xlabel("Jaccard (neuron view)")
     axes[1].set_ylabel("Cosine (vector view)")
-    axes[1].set_title(f"Layer {cfg.focus_layer} scatter (r = {r_focus:.3f})")
+    axes[1].set_title(f"L{cfg.focus_layer} scatter (r = {r_focus:.3f})")
 
     fig.tight_layout()
 

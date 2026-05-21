@@ -21,5 +21,5 @@ focus_layer: 20
 # Visual target r value the §7.3 prose anchors at.
 r_target: 0.7
 
-figsize: [14, 5]
+figsize: [3.85, 2.6]
 style: paper

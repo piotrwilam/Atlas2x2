@@ -40,10 +40,18 @@ def main(cfg: DictConfig) -> None:
     names, j_matrix = pairwise_jaccard_matrix(masks)
     linkage = ward_linkage_from_jaccard(j_matrix)
 
+    # Abbreviate the two longest labels so they don't crowd the axis.
+    abbreviations = {
+        "AsyncFunctionDef": "AsyncFunc",
+        "AsyncFor": "AsyncFor",
+        "AsyncWith": "AsyncWith",
+    }
+    display_names = [abbreviations.get(n, n) for n in names]
+
     title = f"Hierarchical clustering — {cfg.lang}_{cfg.model} L{cfg.layer}"
     fig = plot_dendrogram(
         linkage,
-        labels=names,
+        labels=display_names,
         title=title,
         color_threshold=cfg.color_threshold,
         figsize=tuple(cfg.figsize),

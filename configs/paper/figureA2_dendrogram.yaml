@@ -18,6 +18,6 @@ layer: 14
 
 color_threshold: null
 
-figsize: [14, 4.5]
+figsize: [14, 5.5]
 
-style: paper
+style: paper-wide

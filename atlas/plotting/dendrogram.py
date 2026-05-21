@@ -56,13 +56,17 @@ def plot_dendrogram(
         fig = ax.figure
         owns_fig = False
 
+    # Dendrograms are rendered at a wide native size (~14") and reduced
+    # to text-width (~6.5") in the paper, a ~0.48x scale. Native 17pt
+    # leaves land at ~8.2pt visible — just under the 11pt body and above
+    # the 8pt readability minimum.
     _dendrogram(
         linkage,
         labels=labels,
         color_threshold=color_threshold,
         ax=ax,
         leaf_rotation=90,
-        leaf_font_size=8,
+        leaf_font_size=17,
     )
     if title:
         ax.set_title(title)

@@ -38,14 +38,14 @@ concepts:
 # (the two_phase early- and late-burst windows are shown only on Qwen).
 panels:
   - model: QW
-    subtitle: "Qwen2.5-Coder-7B (28 layers): two_phase signature"
+    subtitle: "Qwen × Python: two-phase"
     highlight_layers: [[2, 3], [19, 23]]
   - model: DS
-    subtitle: "DeepSeek-Coder-V1-6.7B (32 layers): build_and_hold"
+    subtitle: "DeepSeek × Python: build-and-hold"
     highlight_layers: []
 
 suptitle: "F4: The 'How' axis — same atomicity concepts, different temporal dynamics"
 
-figsize: [14, 5]
+figsize: [5.8, 3.0]
 
 style: paper

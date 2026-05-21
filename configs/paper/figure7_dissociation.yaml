@@ -37,5 +37,5 @@ tested_concepts:
 # ~20 neurons produce no measurable causal effect").
 min_n_ablated: 20
 
-figsize: [10, 7]
+figsize: [3.1, 4.0]
 style: paper

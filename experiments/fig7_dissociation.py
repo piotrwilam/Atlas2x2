@@ -106,17 +106,20 @@ def main(cfg: DictConfig) -> None:
             label="random null")
     ax.axvline(0, color="black", linewidth=0.7)
 
-    # Annotate each row with n_ablated + peak layer.
+    # Annotate each row with n_ablated + peak layer, placed just to the
+    # right of the x=0 vertical line. Vertical offset lifts the label
+    # ~1mm into the gap between the two bars so it doesn't overlap them.
     for i, r in enumerate(rows):
         label = f"n={r['n_ablated']}, L{r['peak_layer']}"
-        ax.text(min(co_diss[i], null_diss[i]) - 0.005, i, label,
-                ha="right", va="center", fontsize=7, color="#444")
+        ax.text(0.003, i - 0.22, label,
+                ha="left", va="center", fontsize=7, color="#444")
 
     ax.set_yticks(y)
     ax.set_yticklabels(names)
-    ax.set_xlabel("Δ log P (object) − Δ log P (checker)  at peak-effect layer")
-    ax.set_title(f"{cfg.lang}_{cfg.model}: double dissociation by concept")
-    ax.legend(loc="lower right")
+    ax.set_xlabel(r"$\Delta \log P$(object) − $\Delta \log P$(checker)")
+    ax.set_title(f"{cfg.lang}_{cfg.model}: double dissociation")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.28),
+              ncol=2, frameon=False, fontsize=8)
     ax.invert_yaxis()
     fig.tight_layout()
 

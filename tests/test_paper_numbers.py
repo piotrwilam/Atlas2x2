@@ -151,13 +151,18 @@ def test_f6_four_cluster_observed_and_p_value(
 
 # Locks the per-cell flow-type counts in figures F9–F12. The legend in
 # each panel reports "{flow_type} ({n})" and these counts are the cited
-# numbers in §6.1 ("In Qwen, these are the only Python concepts
-# classified as `two_phase`. ... 7 of 7 ... atomicity super-cluster").
+# numbers in §6.1 (the atomicity super-cluster is the six-concept set
+# {Assert, Break, Continue, Import, ImportFrom, Pass}). The `_isolated_`
+# pipeline marker is filtered at the loader so it never appears here.
 F9_F12_FLOW_TYPE_COUNTS = {
-    ("P", "QW"): {"two_phase": 7,       "late_emergence": 95, "unclassified": 4},
-    ("R", "QW"): {"two_phase": 2,       "late_emergence": 71, "unclassified": 2},
-    ("P", "DS"): {"build_and_hold": 7,  "late_emergence": 89, "two_phase": 1, "unclassified": 9},
-    ("R", "DS"): {"build_and_hold": 5,  "late_emergence": 63, "unclassified": 7},
+    ("P", "QW"): {"two_phase": 6,       "late_emergence": 95, "unclassified": 4},
+    ("R", "QW"): {"two_phase": 2,       "late_emergence": 70, "unclassified": 2},
+    ("P", "DS"): {"build_and_hold": 6,  "late_emergence": 89, "two_phase": 1, "unclassified": 9},
+    ("R", "DS"): {"build_and_hold": 4,  "late_emergence": 63, "unclassified": 7},
+}
+
+ATOMICITY_SUPER_CLUSTER = {
+    "Assert", "Break", "Continue", "Import", "ImportFrom", "Pass",
 }
 
 
@@ -172,6 +177,21 @@ def test_f9_f12_flow_type_counts(lang: str, model: str) -> None:
     assert dict(counts) == expected, (
         f"({lang},{model}) flow-type counts drifted: got {dict(counts)}, "
         f"expected {expected}"
+    )
+
+
+def test_p_qw_two_phase_is_exactly_the_atomicity_super_cluster() -> None:
+    """§6.1's load-bearing claim: in Python × Qwen, the six concepts
+    classified `two_phase` are exactly the CSP-Atlas atomicity set
+    {Assert, Break, Continue, Import, ImportFrom, Pass} — no more,
+    no fewer. Pinning to the scientific claim, not the row count."""
+    if not (DATA_ROOT / "7_E6_flow_type_assignments.xlsx").exists():
+        pytest.skip(f"flow-type file not present at {DATA_ROOT}")
+    flow_types = load_flow_type_assignments(model="QW", lang="P")
+    two_phase = {c for c, t in flow_types.items() if t == "two_phase"}
+    assert two_phase == ATOMICITY_SUPER_CLUSTER, (
+        f"P_QW two_phase set drifted: got {sorted(two_phase)}, "
+        f"expected {sorted(ATOMICITY_SUPER_CLUSTER)}"
     )
 
 
@@ -406,7 +426,7 @@ def test_p_qw_atomicity_super_cluster_is_two_phase() -> None:
 # Paper claims 88% (Python), 84% (Rust). The agreement is over all concepts
 # present in both models' flow-type files (including those classified as
 # `unclassified` in one model — i.e. the full union of testable concepts).
-F6_1_FLOW_TYPE_AGREEMENT = {"P": 0.877, "R": 0.840}
+F6_1_FLOW_TYPE_AGREEMENT = {"P": 0.886, "R": 0.851}
 
 
 @pytest.mark.parametrize("lang", list(F6_1_FLOW_TYPE_AGREEMENT.keys()))

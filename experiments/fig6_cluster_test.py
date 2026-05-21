@@ -112,6 +112,43 @@ def main(cfg: DictConfig) -> None:
     fig.savefig(out_png.with_suffix(".pdf"), bbox_inches="tight")
     print(f"Saved figure: {out_png}")
 
+    # Also save the two panels as separate files so the paper can lay them out
+    # individually. The top panel (dendrogram) is rendered at the original
+    # wide native size and reduced ~0.46x to text-width in the paper — it
+    # uses the "paper-wide" style so the visible fonts come out near 10pt.
+    # The bottom panel is rendered at column-width 1:1 with normal fonts.
+    from atlas.plotting import apply_style as _apply
+
+    _apply("paper-wide")
+    fig_top = plt.figure(figsize=(cfg.figsize[0], cfg.figsize[1] / 2))
+    ax_top_only = fig_top.add_subplot(1, 1, 1)
+    plot_dendrogram(
+        linkage,
+        labels=names,
+        title=f"Hierarchical clustering — {cfg.lang}_{cfg.model} L{cfg.layer}",
+        color_threshold=cfg.color_threshold,
+        ax=ax_top_only,
+    )
+    fig_top.tight_layout()
+    out_top = out_dir / f"{cfg.figure.name}_top.png"
+    fig_top.savefig(out_top, bbox_inches="tight")
+    fig_top.savefig(out_top.with_suffix(".pdf"), bbox_inches="tight")
+    print(f"Saved top panel: {out_top}")
+
+    _apply("paper")
+    fig_bot = plt.figure(figsize=(3.0, 2.4))
+    ax_bot_only = fig_bot.add_subplot(1, 1, 1)
+    plot_group_coherence(
+        plot_results,
+        title=f"Within-group Jaccard cohesion — {cfg.lang}_{cfg.model} L{cfg.layer}",
+        ax=ax_bot_only,
+    )
+    fig_bot.tight_layout()
+    out_bot = out_dir / f"{cfg.figure.name}_bottom.png"
+    fig_bot.savefig(out_bot, bbox_inches="tight")
+    fig_bot.savefig(out_bot.with_suffix(".pdf"), bbox_inches="tight")
+    print(f"Saved bottom panel: {out_bot}")
+
     # Provenance.
     csv_path = out_dir / f"{cfg.figure.name}.csv"
     with open(csv_path, "w", newline="") as f:

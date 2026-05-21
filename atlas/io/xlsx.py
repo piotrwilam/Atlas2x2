@@ -301,5 +301,12 @@ def load_flow_type_assignments(
             continue
         if concept is None or flow_type is None:
             continue
-        out[_strip_prefix(concept, prefixes)] = flow_type
+        stripped = _strip_prefix(concept, prefixes)
+        # `_isolated_` is a pipeline marker for concepts with empty
+        # complementary sets, not a Python/Rust construct. It must not
+        # appear in any downstream classification (see §6.1 atomicity
+        # super-cluster, which is exactly the six AST atomicity concepts).
+        if stripped == "_isolated_":
+            continue
+        out[stripped] = flow_type
     return out
