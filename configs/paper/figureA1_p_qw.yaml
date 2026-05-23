@@ -1,0 +1,18 @@
+# @package _global_
+# Paper Figure 9: circuit size by layer — Python × Qwen, coloured by flow type.
+# 106 concepts: 7 two_phase (atomicity super-cluster), 95 late_emergence,
+# 4 unclassified.
+
+defaults:
+  - /default
+  - _self_
+
+figure:
+  name: figureA1_circuit_size_python_qwen
+
+model: QW
+lang: P
+partition: universal
+
+figsize: [2.95, 2.6]
+style: paper

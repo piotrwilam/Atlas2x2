@@ -1,0 +1,80 @@
+# @package _global_
+# Paper Figure 6: Rust semantic clustering at Qwen × L14.
+# Two-panel figure for the §6.2 four-cluster claim:
+#   Panel A — Ward dendrogram on (1 − Jaccard) distance over the
+#             non-empty concept-only sets at L14 (53 leaves).
+#   Panel B — Per-group within-group Jaccard cohesion vs a same-size
+#             permutation null (10,000 draws, seed = 42).
+#
+# Locked result (tests/test_paper_numbers.py):
+#   G1 type-system traits:    observed 0.535, p < 0.001  — STRONGLY significant
+#   G2 memory/ownership:      observed 0.190, p = 0.044  — marginal
+#   G3 data definition:       observed 0.199, p = 0.035  — marginal
+#   G4 control-flow + module: observed 0.129, p = 0.292  — indistinguishable
+
+defaults:
+  - /default
+  - _self_
+
+figure:
+  name: figure6_cluster_test
+
+model: QW
+lang: R
+layer: 14
+
+# Threshold colours the dendrogram branches. null = scipy default
+# (0.7 × max distance), which gives the four-colour cut at L14.
+color_threshold: null
+figsize: [14, 9]
+
+# Permutation-test RNG: locked at the function level so anyone rerunning
+# the script gets identical p-values to the digits reported in the paper.
+n_perm: 10000
+seed: 42
+
+# The four hypothesised groups from §6.2 of the v2 paper draft.
+# Each is a 9-member subset of the L14 Rust concepts.
+groups:
+  G1_type_system_traits:
+    - Enum
+    - Send
+    - Option
+    - Iterator
+    - Copy
+    - Eq
+    - Drop
+    - Debug
+    - ToString
+  G2_memory_ownership:
+    - Pin
+    - Mutex
+    - Arc
+    - Box
+    - Vec
+    - Impl
+    - Async
+    - Move
+    - Future
+  G3_data_definition:
+    - Struct
+    - Let
+    - String
+    - Trait
+    - Default
+    - Display
+    - Hash
+    - Return
+    - Read
+  G4_control_flow_module:
+    - Fn
+    - Pub
+    - Use
+    - Crate
+    - While
+    - Break
+    - Loop
+    - If
+    - Match
+
+style: paper

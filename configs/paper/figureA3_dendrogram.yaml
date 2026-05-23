@@ -1,0 +1,22 @@
+# @package _global_
+# Paper Figure A.3 (Appendix): Python concept clustering — DeepSeek at L14.
+# Direct companion to Figure A.2 (Python × Qwen × L14). Same layer in
+# both models so the structural comparison is apples-to-apples (the
+# Where peak band differs by model per §4.3, but §6.2's clustering is a
+# structural property that can be measured at any layer; matching A.2's
+# layer makes the figure pair directly comparable).
+
+defaults:
+  - /default
+  - _self_
+
+figure:
+  name: figureA3_python_dendrogram_deepseek
+
+model: DS
+lang: P
+layer: 14
+
+color_threshold: null
+figsize: [14, 5.5]
+style: paper-wide
