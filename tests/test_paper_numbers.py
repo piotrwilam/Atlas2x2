@@ -2,7 +2,7 @@
 digits reported. Any drift > 0.001 fails loudly.
 
 These tests require the frozen XLSX artifacts to be available at the
-configured DATA_ROOT (~/Data/New-Atlas by default). They are slow and
+configured DATA_ROOT (~/Data/Atlas2x2 by default). They are slow and
 disk-dependent; skip them when running on CI without artifacts via:
     pytest -m "not requires_data"
 """

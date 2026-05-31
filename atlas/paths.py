@@ -5,7 +5,7 @@ paths come from the Hydra config, not from here.
 
 `DATA_ROOT` is the source of truth for experimental artifacts. It reads
 the `ATLAS_DATA_ROOT` env var if set, otherwise defaults to the user's
-local mirror at `~/Data/New-Atlas`. On Colab, set the env var to the
+local mirror at `~/Data/Atlas2x2`. On Colab, set the env var to the
 mounted Drive path; on CI, to the downloaded HF dataset path.
 """
 
@@ -18,7 +18,7 @@ from pathlib import Path
 REPO_ROOT: Path = Path(__file__).resolve().parent.parent
 
 # Default location of the artifact mirror. Override via $ATLAS_DATA_ROOT.
-_DEFAULT_DATA_ROOT = Path.home() / "Data" / "New-Atlas"
+_DEFAULT_DATA_ROOT = Path.home() / "Data" / "Atlas2x2"
 DATA_ROOT: Path = Path(os.environ.get("ATLAS_DATA_ROOT", _DEFAULT_DATA_ROOT))
 
 # Where experiment runs write their outputs (per-run subdir, gitignored).

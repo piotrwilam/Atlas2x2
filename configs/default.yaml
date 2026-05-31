@@ -12,7 +12,7 @@ extraction:
 
 # Resolved at runtime from ATLAS_DATA_ROOT env var; default in atlas.paths.
 # Per-experiment paths should be relative to this.
-data_root: ${oc.env:ATLAS_DATA_ROOT, ${oc.env:HOME}/Data/New-Atlas}
+data_root: ${oc.env:ATLAS_DATA_ROOT, ${oc.env:HOME}/Data/Atlas2x2}
 
 # Where the experiment writes its outputs. ${now} is filled in by Hydra.
 run_name: ${paper}_${figure.name}_${now:%y%m%d_%H%M%S}
